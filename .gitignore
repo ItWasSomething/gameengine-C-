@@ -59,3 +59,6 @@ artifacts/
 # Assessment hand-in copies (regenerated from docs/assessment)
 docs/assessment/hand-in/
 docs/assessment/MyEngine-Unit25-hand-in.zip
+# Unzipped copies of the hand-in, and personal Claude Code settings
+docs/assessment/MyEngine-Unit25-hand-in*/
+.claude/settings.json
