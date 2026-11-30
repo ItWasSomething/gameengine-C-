@@ -45,4 +45,4 @@ python check-pdf-layout.py                                                # page
 
 ## Before hand-in
 
-See "Still to do before hand-in" in [submission-status.md](submission-status.md): add the Netlify URL (and ideally host the back end), add exact session dates if known, attach the cover sheet and declaration.
+The hand-in copy (Word files + source zips + README) is built into `hand-in/` and `MyEngine-Unit25-hand-in.zip`.

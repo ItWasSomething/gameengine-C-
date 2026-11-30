@@ -79,10 +79,10 @@ K6 was made more specific in version 3. Review showed the real problems were siz
 |---|---|---|---|
 | 1 | Baseline audit, Aim A, proposal v1 | 1 session | Done 9 Nov 2026 |
 | 2 | Client approval | 1 session | Assessor approved the alternative project (confirmed 18 Nov); client (project owner) approved v2 before design review |
-| 3 | Design review with two people | 2 sessions | Done between 18 and 24 Nov (Төгөлдөр, Түвшинжаргал) |
-| 4 | User acceptance session | 1 session | Done late Nov on v2 (same two people) |
+| 3 | Design review with two people | 2 sessions | Done 21 Nov (Төгөлдөр, Түвшинжаргал) |
+| 4 | User acceptance session | 1 session | Done 26 Nov on v2 (same two people) |
 | 5 | Feedback refinement (v3), new tests, regression | 2–3 sessions | Done 30 Nov: 14 items triaged, 12 acted on, 7 new automated checks, 40/40 pass |
 | 6 | Public deployment | 1 session | Whole site live from the learner's PC (Cloudflare tunnel, GitHub OAuth); container route prepared as an alternative |
 | 7 | Downloadable editor (v4) | — | Done 30 Nov: Get MyEngine page + GitHub release |
 | 8 | Review of v3 with the same reviewers | 1 session | Done 30 Nov (round 2: F15–F19, no new issues) |
-| 9 | Timed user retest | 1 session | Outstanding |
+| 9 | Timed user retest | 1 session | Not done; recommended next (see evaluation) |

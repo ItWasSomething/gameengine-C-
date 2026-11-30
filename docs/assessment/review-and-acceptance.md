@@ -1,6 +1,6 @@
 # Client approval, design review and user acceptance
 
-Version 3, 30 November 2026. This section records the review activities the learner carried out with other people, what they said, and what was done in response. Reviewer comments are recorded as the learner reported them; where a detail was not written down at the time (exact dates, timings, satisfaction scores) the record says so instead of filling it in.
+Version 3, 30 November 2026. This section records the review activities the learner carried out with other people, what they said, and what was done in response. Reviewer comments are recorded as the learner reported them; where a detail was not written down at the time (task timings, satisfaction scores) the record says so instead of filling it in.
 
 ## Client proposal approval
 
@@ -20,7 +20,7 @@ Because the client is the project owner, the independent challenge the brief int
 |---|---|
 | Reviewer | Төгөлдөр (Tugulder) |
 | Relevant experience | Friend of the learner; works in graphic design |
-| Date and method | In person, between 18 and 24 November 2026. The learner showed the version 2 design documents (layouts, publishing flow, data design) on screen. |
+| Date and method | In person, 21 November 2026. The learner showed the version 2 design documents (layouts, publishing flow, data design) on screen. |
 | Focus | Visual design: layout, spacing, colour, readability |
 | Strengths | No specific strengths were recorded. |
 | Concerns raised | Publish form too long. Home page too empty. Game cards too cramped. Design too monochrome. Grey text hard to read. In dark mode, the borders disappear. |
@@ -31,7 +31,7 @@ Because the client is the project owner, the independent challenge the brief int
 |---|---|
 | Reviewer | Түвшинжаргал (Tuvshinjargal) |
 | Relevant experience | Friend of the learner; not a developer, so representative of a player audience |
-| Date and method | In person, between 18 and 24 November 2026. Same version 2 documents. |
+| Date and method | In person, 21 November 2026. Same version 2 documents. |
 | Focus | Understanding the user journeys; mobile use; missing features |
 | Concerns raised | Unclear how to publish a game. Unclear why GitHub is needed to log in. Unclear which version to download. On a phone, text is too small and buttons are hard to tap. |
 | Features requested | Play games in the browser; ratings or reviews; log in without GitHub; a way to report a game |
@@ -66,7 +66,7 @@ Each comment was given an ID, a decision and a reason. "Accepted" items were bui
 | Participants | Төгөлдөр and Түвшинжаргал (the two design reviewers) |
 | Version tested | Version 2 (before the design-review refinement) |
 | Setup | The learner's PC, site running locally (http://localhost), desktop browser. The back end was not publicly hosted. |
-| Date | Late November 2026 (exact date not recorded) |
+| Date | 26 November 2026 |
 | Consent | Verbal. No personal data collected beyond first names. |
 
 | Task | Expected outcome | Actual outcome | Time | Assistance / issues |
@@ -100,11 +100,6 @@ Both reviewers looked at version 3, including the new Get MyEngine page with its
 
 Round 2 raised no new problems: every comment confirmed a v3 or v4 change, or (F16) set a limit on further change. This closes the feedback loop. Round 1 found the problems, version 3 changed them, and round 2 confirmed the changes worked for the same people.
 
-## Retest of version 3 (timed, outstanding)
+## Recommended further testing
 
-Round 2 gives the reviewers' qualitative judgement of version 3. A timed task session would add numbers for K2/K3, recording:
-
-- Төгөлдөр: whether the grey text, dark-mode borders, spacing and accent now read well (F03–F06), and whether the publish form feels shorter (F01).
-- Түвшинжаргал: on a phone, whether they can pick the right version (F11), tap tags and buttons comfortably (F12), rate a game (F07) and report one (F08), timing each task.
-
-Record their words and timings in a copy of the table above, headed "User acceptance session 2 (version 3)".
+Round 2 gives the reviewers' qualitative judgement of version 3. A timed task session would add numbers for K2/K3. It should cover publishing and a phone, recording each person's time, any help needed and a 1–5 score. Ideally it would include people who haven't seen the site before, so that discoverability is tested fairly.

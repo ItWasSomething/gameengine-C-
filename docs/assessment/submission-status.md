@@ -18,7 +18,7 @@ Unit 25: Full Stack Development. Version 3, 30 November 2026. Project: MyEngine 
 |---|---|---|---|
 | B.P3 | Proposal: context, solution, FR/NFR, KPIs, risks | Proposal; requirements | Complete |
 | B.P3 | Designs: requirement specs, algorithms, visual design, data design, accessibility, reuse | Design spec: Figures B1–B8, pseudocode for publish/browse/download/rate/report, ERD v3 + data dictionary, design tokens, accessibility plan, reuse table | Complete |
-| B.P4 | Review designs with at least two people; record feedback | Review section: Төгөлдөр (graphic designer) and Түвшинжаргал (player), in person, 18–24 Nov; 14 comments | Complete |
+| B.P4 | Review designs with at least two people; record feedback | Review section: Төгөлдөр (graphic designer) and Түвшинжаргал (player), in person, 21 Nov; 14 comments | Complete |
 | B.M2 | Refine designs in response to feedback and justify changes | Feedback decision register (accept/defer/reject with reasons); design spec "What changed from version 2" and "Design review and justification"; review round 2 confirming the changes (F15–F19); v2 kept in `revisions/v2-2026-11-18` | Complete |
 | C.P5 | Full stack solution using a deployment stack | React/TypeScript + ASP.NET Core + EF Core/SQLite + file store + editor client; live over HTTPS from the learner's PC (Cloudflare tunnel, GitHub OAuth); downloadable editor via GitHub Releases; container route prepared | Complete |
 | C.P6 | Test with several methods including test plans and unit test cases; document defects | 40 automated cases (unit, database, HTTP, OAuth), upgrade and origin checks, before/after browser metrics, user acceptance session, defect register | Complete. Manual keyboard/screen-reader checks pending |
@@ -41,9 +41,6 @@ The assessor decides achievement; this table only shows where each piece of evid
 | Source | `Website/Client`, `Website/Server`, `Website/Tests`, `Editor/Publishing`; deployment files `Website/Dockerfile`, `render.yaml`, `Website/Client/netlify.toml` |
 | Source snapshot | `submission/MyEngine-Unit25-source-2026-11-30.zip` (53 files) with `source-manifest-sha256.csv` |
 
-## Still to do before hand-in
+## Declaration of assistance
 
-1. **Mark the GitHub release v0.1.0 as the latest release** (untick pre-release) so the site's download button works, then sign in once on the live site and take screenshots of the hosted site for C.P5.
-2. **Optional, but strengthens C.P6/BC.D2:** a short timed task session (template in the review section) to put numbers on K2/K3.
-3. **Add the exact dates** of the design review and user session if you have them (messages, photos, calendar).
-4. **Cover sheet and the centre's declaration.** AI assistance was used for code changes, document drafting, figure production and verification. All reviewer and tester information comes from the learner's own account of the sessions.
+AI assistance was used for code changes, document drafting, figure production and verification. All information about the reviewers, the user session and the client comes from the learner's own account of those sessions; nothing was added to it.

@@ -1,9 +1,9 @@
 # Unit 25 supporting source snapshot
 
-Created 30 November 2026 (version 3); 53 selected files. Archive SHA-256: c743057f18b3639dd7019556a4b4f98e29d57ea753e290550fdb4768b0d74479.
+Created 30 November 2026 (version 3); 61 selected files. Archive SHA-256: e46de3a0387de5f2c3280577471106d2eb91ab4627b5f1f1b66282b1d0c950b7.
 
-Includes the standalone website client/server/test source and the relevant editor
-publishing integration. The integration excerpt requires the rest of the editor
+Includes the standalone website client/server/test source, the editor's publishing
+and build integration, and the packaging/hosting scripts. The integration excerpt requires the rest of the editor
 project to run; this is not a complete graphics-engine/editor distribution.
 The website and tests can be restored and built using Website/README.md.
 

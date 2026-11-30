@@ -11,7 +11,7 @@ target = assessment / 'submission'
 target.mkdir(exist_ok=True)
 include = set()
 suffixes = {'.cs', '.csproj', '.ts', '.tsx', '.jsx', '.css', '.html', '.json', '.md', '.ps1'}
-for directory in ['Website/Client/src', 'Website/Server', 'Website/Tests', 'Editor/Publishing']:
+for directory in ['Website/Client/src', 'Website/Server', 'Website/Tests', 'Editor/Publishing', 'Editor/Build']:
     for file in (root / directory).rglob('*'):
         relative = file.relative_to(root)
         if file.is_file() and file.suffix in suffixes and not any(
@@ -21,7 +21,9 @@ for directory in ['Website/Client/src', 'Website/Server', 'Website/Tests', 'Edit
 for name in ['README.md', 'Configure-GitHubLogin.ps1']:
     include.add(root / 'Website' / name)
 # Deployment configuration (v3).
-for relative in ['Website/Dockerfile', 'Website/Client/netlify.toml', 'render.yaml']:
+for relative in ['Website/Dockerfile', 'Website/Client/netlify.toml', 'render.yaml',
+                 # Iteration 4: downloadable editor, Movement Shooter, hosting on this PC.
+                 'tools/package-editor.ps1', 'tools/host-site.ps1', 'Game/Program.cs', 'Editor/Program.cs']:
     include.add(root / relative)
 for name in ['package.json', 'package-lock.json', 'tsconfig.json', 'tsconfig.app.json', 'tsconfig.node.json',
              'vite.config.ts', 'index.html', '.gitignore']:
@@ -50,8 +52,8 @@ digest = hashlib.sha256(archive_path.read_bytes()).hexdigest()
 
 Created 30 November 2026 (version 3); {len(manifest)} selected files. Archive SHA-256: {digest}.
 
-Includes the standalone website client/server/test source and the relevant editor
-publishing integration. The integration excerpt requires the rest of the editor
+Includes the standalone website client/server/test source, the editor's publishing
+and build integration, and the packaging/hosting scripts. The integration excerpt requires the rest of the editor
 project to run; this is not a complete graphics-engine/editor distribution.
 The website and tests can be restored and built using Website/README.md.
 

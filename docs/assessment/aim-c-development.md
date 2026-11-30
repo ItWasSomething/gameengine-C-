@@ -86,7 +86,7 @@ The target is one public origin (design Figure B2):
 
 | Part | What exists | Status |
 |---|---|---|
-| Front end on Netlify | Built React site; `Website/Client/netlify.toml` (build command, publish folder, proxy rules, SPA fallback, Node 24) | The learner reports the front end is deployed on Netlify (URL to be added). Without the back end, the pages load but data, sign-in and downloads can't work, because Netlify can't run ASP.NET. |
+| Front end on Netlify | Built React site; `Website/Client/netlify.toml` (build command, publish folder, proxy rules, SPA fallback, Node 24) | Tried first: the front end alone was deployed to Netlify. Without the back end the pages loaded but data, sign-in and downloads couldn't work, because Netlify can't run ASP.NET. Replaced by hosting the whole site on the learner's PC (above). |
 | Back-end container | `Website/Dockerfile`: three stages (Node builds the client, the .NET SDK publishes the server, the ASP.NET runtime runs it on port 8080 with data at `/var/data`) | Written, not built: Docker isn't installed on the development PC. Each stage uses the same commands that pass locally (`npm ci`/`npm run build`, `dotnet publish`). |
 | Host definition | `render.yaml` Blueprint: Docker service, health check `/api/health`, secrets marked `sync: false` so they are typed into the host, never committed | Ready; needs a Render account |
 | Public origin behind a proxy | New `Site:ForceOrigin` setting. With it, OAuth's callback and the cookie use the Netlify address even though requests arrive at the container's own host | **Verified locally:** callback became `https://<netlify-address>/signin-github` and the cookie was marked Secure (`evidence/force-origin-2026-11-30.txt`) |
@@ -113,8 +113,8 @@ Steps to finish the back end:
 | 2026-11-09 | Diagnose Node mismatch and build | Node 18 failure; Node 24 success | Use correct PATH consistently |
 | 2026-11-12 | GitHub OAuth recovery, OAuth test host, CRT panel | OAUTH01–05; browser checks | Live OAuth |
 | 2026-11-18 | Version 2 documents; client approval of v2 proposal | v2 Word files; 33/33 checks | Design review |
-| 18–24 Nov | Design review with Төгөлдөр and Түвшинжаргал (in person) | 14 comments → feedback register F01–F14 | Decide and act on each |
-| Late Nov | User acceptance session 1 on v2 (localhost) | 4 tasks completed, "mostly smooth"; not timed | Timed retest on v3 |
+| 2026-11-21 | Design review with Төгөлдөр and Түвшинжаргал (in person) | 14 comments → feedback register F01–F14 | Decide and act on each |
+| 2026-11-26 | User acceptance session 1 on v2 (localhost) | 4 tasks completed, "mostly smooth"; not timed | Timed retest on v3 |
 | 2026-11-30 | Iteration 3: refinement from feedback | Before screenshots → Rating/Report tables, endpoints, UI → 7 new checks → after screenshots; 40/40 pass | Retest with users |
 | 2026-11-30 | Deployment preparation | Dockerfile, render.yaml, netlify.toml, ForceOrigin verified | — |
 | 2026-11-30 | Iteration 4: packaged editor, Get MyEngine page, GitHub release v0.1.0 | Editor ran from an unzipped folder; game built from the bundled player ran | Mark release as latest |

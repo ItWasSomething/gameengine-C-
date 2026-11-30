@@ -177,9 +177,11 @@ aim_title = {'all': 'Learning Aims A, B and C', 'a': 'Learning Aim A', 'bc': 'Le
 body = paragraph('MyEngine Games', 'Title')
 body += paragraph('Unit 25: Full Stack Development', 'Subtitle')
 body += paragraph(aim_title, 'Subtitle')
-body += paragraph('Version 3 | 30 November 2026', 'Subtitle')
+body += paragraph('Version 3', 'Subtitle')
+body += paragraph('Learner: Амарбаясгалан', 'Subtitle')
+body += paragraph('Date: 30 November 2026', 'Subtitle')
 body += paragraph('Assessment documentation', 'Heading2')
-body += paragraph('Prepared for assessment against the supplied Unit 25 brief. Learner and centre identification should accompany this document on the submission cover sheet.')
+body += paragraph('Prepared for assessment against the supplied Unit 25 brief.')
 if part != 'a':
     body += paragraph('Approved alternative to the Dern-Support scenario. Version 3 follows design review by two people and a user acceptance session; the feedback register, before/after screenshots and test results are included. Figures are numbered B (design) and C (development).')
 else:

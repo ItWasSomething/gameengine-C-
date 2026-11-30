@@ -6,7 +6,7 @@
     "pageChecks": [
       {
         "page": 1,
-        "words": 77,
+        "words": 70,
         "outsidePage": []
       },
       {
@@ -48,7 +48,7 @@
   },
   {
     "file": "MyEngine-Learning-Aims-B-C-v3.pdf",
-    "pages": 55,
+    "pages": 57,
     "figurePages": [
       8,
       10,
@@ -57,22 +57,24 @@
       14,
       17,
       20,
-      32,
-      33,
+      30,
+      31,
       34,
+      35,
       36,
-      37,
       38,
       39,
       40,
       41,
       42,
-      43
+      43,
+      44,
+      45
     ],
     "pageChecks": [
       {
         "page": 1,
-        "words": 134,
+        "words": 127,
         "outsidePage": []
       },
       {
@@ -82,7 +84,7 @@
       },
       {
         "page": 3,
-        "words": 300,
+        "words": 228,
         "outsidePage": []
       },
       {
@@ -97,7 +99,7 @@
       },
       {
         "page": 6,
-        "words": 368,
+        "words": 370,
         "outsidePage": []
       },
       {
@@ -182,7 +184,7 @@
       },
       {
         "page": 23,
-        "words": 383,
+        "words": 376,
         "outsidePage": []
       },
       {
@@ -197,12 +199,12 @@
       },
       {
         "page": 26,
-        "words": 391,
+        "words": 387,
         "outsidePage": []
       },
       {
         "page": 27,
-        "words": 376,
+        "words": 335,
         "outsidePage": []
       },
       {
@@ -212,136 +214,146 @@
       },
       {
         "page": 29,
-        "words": 456,
-        "outsidePage": []
-      },
-      {
-        "page": 30,
-        "words": 439,
-        "outsidePage": []
-      },
-      {
-        "page": 31,
-        "words": 481,
-        "outsidePage": []
-      },
-      {
-        "page": 32,
-        "words": 92,
-        "outsidePage": []
-      },
-      {
-        "page": 33,
-        "words": 19,
-        "outsidePage": []
-      },
-      {
-        "page": 34,
-        "words": 153,
-        "outsidePage": []
-      },
-      {
-        "page": 35,
-        "words": 237,
-        "outsidePage": []
-      },
-      {
-        "page": 36,
-        "words": 24,
-        "outsidePage": []
-      },
-      {
-        "page": 37,
-        "words": 28,
-        "outsidePage": []
-      },
-      {
-        "page": 38,
-        "words": 45,
-        "outsidePage": []
-      },
-      {
-        "page": 39,
-        "words": 22,
-        "outsidePage": []
-      },
-      {
-        "page": 40,
-        "words": 24,
-        "outsidePage": []
-      },
-      {
-        "page": 41,
-        "words": 34,
-        "outsidePage": []
-      },
-      {
-        "page": 42,
-        "words": 22,
-        "outsidePage": []
-      },
-      {
-        "page": 43,
-        "words": 194,
-        "outsidePage": []
-      },
-      {
-        "page": 44,
-        "words": 447,
-        "outsidePage": []
-      },
-      {
-        "page": 45,
         "words": 410,
         "outsidePage": []
       },
       {
+        "page": 30,
+        "words": 48,
+        "outsidePage": []
+      },
+      {
+        "page": 31,
+        "words": 284,
+        "outsidePage": []
+      },
+      {
+        "page": 32,
+        "words": 409,
+        "outsidePage": []
+      },
+      {
+        "page": 33,
+        "words": 374,
+        "outsidePage": []
+      },
+      {
+        "page": 34,
+        "words": 22,
+        "outsidePage": []
+      },
+      {
+        "page": 35,
+        "words": 19,
+        "outsidePage": []
+      },
+      {
+        "page": 36,
+        "words": 153,
+        "outsidePage": []
+      },
+      {
+        "page": 37,
+        "words": 237,
+        "outsidePage": []
+      },
+      {
+        "page": 38,
+        "words": 24,
+        "outsidePage": []
+      },
+      {
+        "page": 39,
+        "words": 28,
+        "outsidePage": []
+      },
+      {
+        "page": 40,
+        "words": 45,
+        "outsidePage": []
+      },
+      {
+        "page": 41,
+        "words": 22,
+        "outsidePage": []
+      },
+      {
+        "page": 42,
+        "words": 24,
+        "outsidePage": []
+      },
+      {
+        "page": 43,
+        "words": 34,
+        "outsidePage": []
+      },
+      {
+        "page": 44,
+        "words": 22,
+        "outsidePage": []
+      },
+      {
+        "page": 45,
+        "words": 194,
+        "outsidePage": []
+      },
+      {
         "page": 46,
-        "words": 479,
+        "words": 447,
         "outsidePage": []
       },
       {
         "page": 47,
-        "words": 404,
+        "words": 410,
         "outsidePage": []
       },
       {
         "page": 48,
-        "words": 386,
+        "words": 479,
         "outsidePage": []
       },
       {
         "page": 49,
-        "words": 456,
+        "words": 404,
         "outsidePage": []
       },
       {
         "page": 50,
-        "words": 352,
+        "words": 386,
         "outsidePage": []
       },
       {
         "page": 51,
-        "words": 279,
+        "words": 456,
         "outsidePage": []
       },
       {
         "page": 52,
-        "words": 497,
+        "words": 352,
         "outsidePage": []
       },
       {
         "page": 53,
-        "words": 461,
+        "words": 279,
         "outsidePage": []
       },
       {
         "page": 54,
-        "words": 534,
+        "words": 497,
         "outsidePage": []
       },
       {
         "page": 55,
+        "words": 461,
+        "outsidePage": []
+      },
+      {
+        "page": 56,
+        "words": 534,
+        "outsidePage": []
+      },
+      {
+        "page": 57,
         "words": 310,
         "outsidePage": []
       }

@@ -55,3 +55,7 @@ artifacts/flappy-bird/
 artifacts/
 # Office lock files
 ~$*
+
+# Assessment hand-in copies (regenerated from docs/assessment)
+docs/assessment/hand-in/
+docs/assessment/MyEngine-Unit25-hand-in.zip
