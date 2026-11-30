@@ -1,8 +1,8 @@
-# Aim A — Applications and considerations for full stack development
+# Aim A — Applications and considerations for full stack development (A.P1, A.P2, A.M1, A.D1)
 
 Audience: owner of Soume Computing. Context: junior developer recruitment exercise. Version 3, revised 30 November 2026. Unit 25: Full Stack Development, Learning Aim A.
 
-## Purpose and fundamental concepts
+## Purpose and fundamental concepts (A.P1)
 
 A full stack solution coordinates a user interface, server-side rules, persistent data and the environment that delivers them. It is useful when people need shared, controlled information rather than an isolated document or a static advertisement. The important property is the cooperation of these layers; employing one developer for every layer is a staffing choice, not a technical requirement.
 
@@ -12,7 +12,7 @@ HTTP methods communicate intent: GET reads games, POST creates a version, PATCH 
 
 Relational storage represents entities and relationships with primary keys, foreign keys and uniqueness constraints. Game tags form a one-to-many set under a game; likes use a composite user/game key so a user cannot accumulate repeated likes. Binary downloads belong outside JSON responses and are streamed as files. Transport encryption protects the network connection; hashing API tokens reduces the consequence of a database leak but does not stop misuse of a token stolen from the editor itself.
 
-## Tools and deployment technologies
+## Tools and deployment technologies (A.P1)
 
 HTML provides document structure, CSS controls layout and responsive presentation, and JavaScript drives interaction. TypeScript checks interface shapes before deployment; it does not validate untrusted JSON at runtime. React enables reusable cards, forms and account state. Vite bundles the client for deployment. These tools reduce repeated interface work, although dependency upgrades and browser testing add maintenance costs.
 
@@ -52,7 +52,7 @@ Deploying is where full stack projects most often stall, because the front end a
 
 Neither problem appears in local development. That's why a deployment pipeline with a staging environment, automated tests and a backup/restore rehearsal is part of the tooling, not an extra.
 
-## Situation 1: online retail and product discovery
+## Situation 1: online retail and product discovery (A.P1, A.M1)
 
 A retailer needs customers to discover products and complete transactions while inventory and order data remain consistent. Shopify documents a headless model in which a custom storefront uses its APIs for commerce functions. This is a real example of separating the presentation layer from reusable server capabilities. [Shopify headless overview](https://shopify.dev/docs/storefronts/headless/overview).
 
@@ -60,7 +60,7 @@ Analysis: a custom interface can suit a specialist audience and reuse commerce s
 
 Judgment: a custom full stack storefront is justified when the required buying journey cannot be served economically by standard templates. For a small shop with ordinary needs, a hosted template can deliver the business outcome with less implementation and operational risk. The number of custom technologies is not a measure of business value.
 
-## Situation 2: education and learning management
+## Situation 2: education and learning management (A.P1, A.M1)
 
 An educational organisation needs learners to access course content while staff manage participation and assessment. Moodle's architecture documentation describes a PHP web application, database access and an extensible plugin structure. This illustrates a full stack system where presentation, application rules and persistent course data must cooperate. This source is an archived architectural overview, not a statement that every current deployment uses identical infrastructure. [Moodle architecture](https://docs.moodle.org/dev/Moodle_architecture).
 
@@ -68,7 +68,7 @@ Analysis: shared records allow learners and teachers to use the same course info
 
 Judgment: an established learning platform is usually a stronger starting point than recreating its basic capabilities. Custom development is valuable for gaps and integrations, provided it preserves accessibility and data control. A locally successful feature is not effective if it prevents part of the class from participating.
 
-## Situation 3: collaborative software development
+## Situation 3: collaborative software development (A.P1, A.M1)
 
 Development teams need to coordinate shared work and maintain consistent project information. GitLab's architecture design document discusses evolving its Rails monolith toward a modular monolith and selective independently deployable units. It supports the narrower conclusion that architectural boundaries and development productivity are explicit concerns in a real collaboration platform; it does not show that all proposed changes have already shipped. [GitLab monolith decomposition design](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/modular_monolith/).
 
@@ -76,7 +76,7 @@ Analysis: an integrated full stack product can connect interfaces and backend wo
 
 Judgment: start with clear modules and measured bottlenecks. Extract services where independent scaling or ownership brings evidence-based benefits. For MyEngine Games, one application and database are proportionate; recreating the infrastructure of a large collaboration platform would delay useful functionality.
 
-## Comparison of impacts
+## Comparison of impacts (A.M1, A.D1)
 
 | Consideration | Retail | Education | Developer collaboration |
 |---|---|---|---|
@@ -88,7 +88,7 @@ Judgment: start with clear modules and measured bottlenecks. Extract services wh
 
 These are reasoned implications of the documented architectures and scenarios, not measured outcomes of surveys conducted for this assignment.
 
-## Impact on individuals and organisations
+## Impact on individuals and organisations (A.P2, A.M1)
 
 | Who | Benefits | Drawbacks | Weighing them |
 |---|---|---|---|
@@ -98,7 +98,7 @@ These are reasoned implications of the documented architectures and scenarios, n
 | Large organisations | Integrated products, shared data across departments, faster iteration | Coupling across a big codebase; coordination overhead; legacy migration | Positive when architecture boundaries are deliberate (see GitLab) |
 | Society | Services such as online learning and shopping reach more people | Digital exclusion; data breaches; energy use of always-on services | Depends on accessibility, privacy and efficiency being treated as requirements |
 
-## Wider considerations
+## Wider considerations (A.P2, A.M1)
 
 Security crosses every layer. A polished login page does not prevent an API ownership flaw. File uploads introduce storage exhaustion and malicious-content risks. Signature checks identify a candidate file type; they do not prove that an executable is safe or an image fully decodes. Risk controls must be proportionate to what is stored and who can publish it.
 
@@ -110,7 +110,7 @@ For individuals, a full stack role provides visibility across a feature and can 
 
 Operational and environmental costs also scale with unnecessary transfers and repeated computation. Pagination, cached images and avoiding automatic large downloads benefit users on limited connections and reduce bandwidth demand. These are practical design considerations; energy savings have not been measured here.
 
-## Evaluating the impact: when is full stack worth it?
+## Evaluating the impact: when is full stack worth it? (A.D1)
 
 Comparing the three situations gives four questions that decide whether full stack development will have a positive impact for a given need:
 
@@ -129,7 +129,7 @@ My own project is concrete evidence for the fourth point. MyEngine Games passed 
 
 None of these could be found by testing the code. The fixes were cheap: the text contrast became 5.3:1 and the targets 44 px. But until then the solution would have had a smaller and less inclusive impact than its working code suggested. **The technical stack decides what a full stack solution can do; whether it has a positive impact depends on whether people were involved in checking it.**
 
-## Overall evaluation and recommendation
+## Overall evaluation and recommendation (A.D1)
 
 Full stack development is most valuable when an identified need spans shared data, controlled changes and a usable interface. The examples show that different needs imply different priorities: transaction reliability, learning inclusion and coordinated workflows. A static website is adequate for unchanging public information; an integrated application earns its extra cost when users need persistent, authorised interaction.
 

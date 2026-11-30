@@ -1,8 +1,8 @@
-# Aim C — Evaluation of the design, development and refinement
+# Aim C — Evaluation of the design, development and refinement (BC.D2)
 
 Version 3, 30 November 2026. This evaluates MyEngine Games against the requirements and KPIs in the proposal, using evidence from development, automated testing, two rounds of design review, the user session and the live deployment. It also judges how well the process worked, not just the product.
 
-## Did the solution meet the requirements?
+## Did the solution meet the requirements? (BC.D2)
 
 | Requirement | Evidence | Judgement |
 |---|---|---|
@@ -26,7 +26,7 @@ Version 3, 30 November 2026. This evaluates MyEngine Games against the requireme
 
 **Overall:** all thirteen functional requirements are met. Of the non-functional ones, security, data, maintainability and deployment are met (deployment with the limits above); usability improved measurably and was confirmed by the reviewers; performance and recovery were not evaluated.
 
-## KPIs
+## KPIs (BC.D2)
 
 | KPI | Target | Result | Comment |
 |---|---|---|---|
@@ -40,7 +40,7 @@ Version 3, 30 November 2026. This evaluates MyEngine Games against the requireme
 
 Two of seven KPIs are fully met, one partly, and four were not measured. The unmeasured ones share a cause: the user sessions weren't timed, and no load or restore rehearsal was run. Timing tasks costs almost nothing, so that is the first thing I'd change (see the reflection).
 
-## Effectiveness
+## Effectiveness (BC.D2)
 
 The solution solves the problem in the proposal. Instead of passing ZIPs through chat, a creator has a page with screenshots, version history and a download count, and players can find, judge and download the right file. The editor publishes to the same API, which is the strongest argument for a full stack solution here. A static site couldn't accept uploads or know who owns a game.
 
@@ -51,13 +51,13 @@ Design review made the solution more effective than testing alone would have:
 
 Different testing methods found different classes of problem, and the combination is what made the refinement worth doing.
 
-## Efficiency
+## Efficiency (BC.D2)
 
 - **Development efficiency.** Iteration 3 touched every layer: two tables, five endpoints, admin configuration, five new React components, the stylesheet and seven tests. It didn't change the existing endpoints' behaviour, which the unchanged 33 checks confirm. Reusing existing patterns kept it small: the composite key from Like became Rating's one-per-user rule, the CSRF/rate-limit setup covers the new writes automatically, and the card projection gained two fields. The before/after capture script was written once and run twice, which made the comparison repeatable instead of a set of hand-taken screenshots.
 - **Runtime efficiency.** The rating average is computed in the same SQL query as the card, not in a second request per card, and the database CHECK and foreign keys enforce the rules without application round trips. Nothing was load-tested (K5), so this is a reasoned claim, not a measured one.
 - **Trade-off taken knowingly.** Computing the average on every browse is slower than storing it, but it can't drift out of date. At this site's scale correctness is worth more. If K5 later fails, a stored average updated in the same transaction is the fix.
 
-## Quality of the design and development process
+## Quality of the design and development process (BC.D2)
 
 **What worked**
 
@@ -75,7 +75,7 @@ Different testing methods found different classes of problem, and the combinatio
 - **Reviewer strengths weren't recorded.** Only problems were noted, so it isn't known which parts of v2 the reviewers thought worked and should be protected.
 - **Deployment came last.** The first attempt put only the front end on Netlify, which can't run the API, so the public site showed no data. The fix was hosting the whole site on one machine. Planning hosting with the first build would have avoided the detour, and I'd also choose a permanent address from the start.
 
-## Conclusions
+## Conclusions (BC.D2)
 
 MyEngine Games is a working, publicly hosted full stack solution that meets all thirteen functional requirements. Development was genuinely iterative:
 
@@ -85,7 +85,7 @@ MyEngine Games is a working, publicly hosted full stack solution that meets all 
 
 The weakest areas are evidence rather than code: there are no timed user results and no performance or recovery measurements, and the hosting depends on one PC and a temporary address.
 
-## Future development, in priority order
+## Future development, in priority order (BC.D2)
 
 1. **A permanent address.** Move from the quick tunnel to a named Cloudflare tunnel with a domain, or to the prepared container on a host with a persistent disk. Then record a full live journey: sign in, publish, download, rate, report.
 2. **Run a timed user session on v3 with new participants.** Include publishing and a phone, recording times and 1–5 scores, to measure K1–K3 properly and confirm the F01/F09–F12 fixes help.

@@ -108,6 +108,20 @@ def table(rows):
     return ''.join(out) + '</w:tbl>'
 
 
+numbers = [0, 0]
+
+
+def numbered(text, level):
+    if level == 1:
+        numbers[0] += 1
+        numbers[1] = 0
+        return f'{numbers[0]}. {text}'
+    if level == 2:
+        numbers[1] += 1
+        return f'{numbers[0]}.{numbers[1]} {text}'
+    return text
+
+
 def markdown(path):
     lines = path.read_text(encoding='utf-8-sig').splitlines()
     out, i = [], 0
@@ -138,7 +152,7 @@ def markdown(path):
             heading = re.match(r'^(#{1,6})\s+(.*)', line)
             if heading:
                 level = min(len(heading[1]), 3)
-                out.append(paragraph(heading[2], f'Heading{level}', page_break=level == 1))
+                out.append(paragraph(numbered(heading[2], level), f'Heading{level}', page_break=level == 1))
         elif line.lstrip().startswith(('- ', '* ')):
             # "   - item" under a numbered step is a nested bullet.
             nested = line != line.lstrip()
@@ -162,7 +176,7 @@ sections = [
     ('aim-a-report.md', 'Aim A: Evaluative report'),
     ('aim-b-proposal.md', 'Aim B: Project proposal'),
     ('aim-b-design.md', 'Aim B: Software design specification'),
-    ('requirements.csv', 'Requirements and acceptance criteria'),
+    ('requirements.csv', 'Requirements and acceptance criteria (B.P3)'),
     ('review-and-acceptance.md', 'Review and acceptance forms'),
     ('aim-c-development.md', 'Aim C: Development and deployment'),
     ('aim-c-testing.md', 'Aim C: Testing'),
@@ -173,25 +187,62 @@ if part == 'a':
     sections = [section for section in sections if section[0] == 'aim-a-report.md']
 elif part == 'bc':
     sections = [section for section in sections if section[0] not in ['README.md', 'aim-a-report.md']]
-aim_title = {'all': 'Learning Aims A, B and C', 'a': 'Learning Aim A', 'bc': 'Learning Aims B and C'}[part]
-body = paragraph('MyEngine Games', 'Title')
-body += paragraph('Unit 25: Full Stack Development', 'Subtitle')
-body += paragraph(aim_title, 'Subtitle')
-body += paragraph('Version 3', 'Subtitle')
-body += paragraph('Learner: Амарбаясгалан', 'Subtitle')
-body += paragraph('Date: 30 November 2026', 'Subtitle')
-body += paragraph('Assessment documentation', 'Heading2')
-body += paragraph('Prepared for assessment against the supplied Unit 25 brief.')
-if part != 'a':
-    body += paragraph('Approved alternative to the Dern-Support scenario. Version 3 follows design review by two people and a user acceptance session; the feedback register, before/after screenshots and test results are included. Figures are numbered B (design) and C (development).')
-else:
-    body += paragraph('Evaluative report for the owner of Soume Computing: concepts, tools, three industry situations, impacts and recommendations. References and preparation attribution are included.')
-body += paragraph('Contents', 'Heading2')
-for n, (_, title) in enumerate(sections, 1):
-    body += paragraph(f'{n}. {title}')
+# ---- Cover page (layout copied from the learner's Unit 5 submission) ----------------
+COVER = {
+    'a': ('Learning aim A: Explore tools and technologies for full stack development',
+          'Applications and considerations for full stack development',
+          'A.P1, A.P2, A.M1, A.D1'),
+    'bc': ('Learning aims B and C: Design and develop a full stack solution for an identified client',
+           'Designing and developing a full stack solution',
+           'B.P3, B.P4, B.M2, C.P5, C.P6, C.M3, BC.D2'),
+    'all': ('Learning aims A, B and C', 'Full stack development',
+            'A.P1, A.P2, A.M1, A.D1, B.P3, B.P4, B.M2, C.P5, C.P6, C.M3, BC.D2'),
+}
+LEARNER, DATE = 'Амарбаясгалан', '30 November 2026'
+
+
+def styled(text, size, color, bold=False, before=0, after=0, font='Arial'):
+    props = f'<w:rFonts w:ascii="{font}" w:hAnsi="{font}" w:cs="{font}"/><w:sz w:val="{size}"/><w:color w:val="{color}"/>' + ('<w:b/>' if bold else '')
+    return (f'<w:p><w:pPr><w:spacing w:before="{before}" w:after="{after}"/></w:pPr>'
+            f'<w:r><w:rPr>{props}</w:rPr><w:t xml:space="preserve">{escape(text)}</w:t></w:r></w:p>')
+
+
+def detail_rows(rows):
+    """Label/value block with a thin rule under it, like the reference cover."""
+    rule = '<w:bottom w:val="single" w:sz="4" w:color="D9DEE5"/>'
+    out = ['<w:tbl><w:tblPr><w:tblW w:w="9000" w:type="dxa"/><w:tblLayout w:type="fixed"/>'
+           '<w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:right w:val="nil"/><w:insideV w:val="nil"/>'
+           f'<w:insideH w:val="nil"/>{rule}</w:tblBorders></w:tblPr>'
+           '<w:tblGrid><w:gridCol w:w="2400"/><w:gridCol w:w="6600"/></w:tblGrid>']
+    for label, value, bold in rows:
+        out.append('<w:tr>'
+                   f'<w:tc><w:tcPr><w:tcW w:w="2400" w:type="dxa"/></w:tcPr>{styled(label, 18, "5A6472", before=60, after=60)}</w:tc>'
+                   f'<w:tc><w:tcPr><w:tcW w:w="6600" w:type="dxa"/></w:tcPr>{styled(value, 22, "111111", bold=bold, before=60, after=60)}</w:tc>'
+                   '</w:tr>')
+    return ''.join(out) + '</w:tbl>'
+
+
+aims, assignment, criteria = COVER[part]
+body = styled('Pearson BTEC International Level 3 Information Technology', 18, '5A6472', before=3200, after=60)
+body += styled('Unit 25: Full Stack Development', 48, '1B2440', bold=True, after=100)
+body += styled(aims, 24, '222222', after=360)
+body += styled('Assignment title', 17, '5A6472', after=40)
+body += styled(assignment, 28, '13696B', bold=True, after=200)
+body += styled('Project: MyEngine Games (approved alternative to the Dern-Support scenario)', 20, '222222', after=900)
+body += detail_rows([('Learner name', LEARNER, True), ('Date', DATE, True), ('Criteria covered', criteria, True)])
+
+# ---- Contents page: a real Word TOC (filled in when Word updates fields) ---------------
+body += ('<w:p><w:pPr><w:pageBreakBefore/><w:spacing w:after="160"/></w:pPr>'
+         '<w:r><w:rPr><w:b/><w:sz w:val="36"/><w:color w:val="1B2440"/></w:rPr><w:t>Contents</w:t></w:r></w:p>')
+body += ('<w:p><w:r><w:fldChar w:fldCharType="begin" w:dirty="true"/></w:r>'
+         r'<w:r><w:instrText xml:space="preserve"> TOC \o "1-2" \h \z \u </w:instrText></w:r>'
+         '<w:r><w:fldChar w:fldCharType="separate"/></w:r>'
+         '<w:r><w:t>Right-click here and choose Update Field to show the contents.</w:t></w:r>'
+         '<w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>')
+body += styled('(If the contents list is empty, right-click it in Word and choose Update Field.)', 16, '7A828E', before=200)
 for filename, title in sections:
     if filename.endswith('.csv'):
-        body += paragraph(title, 'Heading1', page_break=True)
+        body += paragraph(numbered(title, 1), 'Heading1', page_break=True)
         with (ROOT / filename).open(encoding='utf-8-sig', newline='') as source:
             body += table(list(csv.reader(source)))
     else:
@@ -210,6 +261,8 @@ styles += '''<w:style w:type="paragraph" w:styleId="Code"><w:name w:val="Code"/>
 <w:style w:type="paragraph" w:styleId="TableText"><w:name w:val="Table Text"/><w:pPr><w:spacing w:after="80" w:line="240" w:lineRule="auto"/></w:pPr><w:rPr><w:sz w:val="18"/></w:rPr></w:style>
 <w:style w:type="paragraph" w:styleId="ListParagraph"><w:name w:val="List Paragraph"/><w:pPr><w:ind w:left="280" w:hanging="180"/></w:pPr></w:style>
 <w:style w:type="paragraph" w:styleId="ListNested"><w:name w:val="List Nested"/><w:pPr><w:spacing w:after="60"/><w:ind w:left="640" w:hanging="180"/></w:pPr></w:style>
+<w:style w:type="paragraph" w:styleId="TOC1"><w:name w:val="toc 1"/><w:basedOn w:val="Normal"/><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="10080"/></w:tabs><w:spacing w:before="60" w:after="20"/></w:pPr><w:rPr><w:sz w:val="21"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="TOC2"><w:name w:val="toc 2"/><w:basedOn w:val="Normal"/><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="10080"/></w:tabs><w:spacing w:after="20"/><w:ind w:left="280"/></w:pPr><w:rPr><w:sz w:val="20"/></w:rPr></w:style>
 <w:style w:type="paragraph" w:styleId="Caption"><w:name w:val="Caption"/><w:pPr><w:spacing w:after="220"/></w:pPr><w:rPr><w:i/><w:sz w:val="19"/></w:rPr></w:style></w:styles>'''
 document = f'''<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="{W}" xmlns:r="{R}"><w:body>{body}<w:sectPr><w:footerReference w:type="default" r:id="footer"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1000" w:right="900" w:bottom="1000" w:left="900" w:header="400" w:footer="400"/></w:sectPr></w:body></w:document>'''
 rels = f'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="styles" Type="{R}/styles" Target="styles.xml"/><Relationship Id="footer" Type="{R}/footer" Target="footer1.xml"/>'
@@ -224,7 +277,7 @@ files = {
     'word/document.xml': document,
     'word/styles.xml': styles,
     'word/_rels/document.xml.rels': rels,
-    'word/footer1.xml': f'<w:ftr xmlns:w="{W}"><w:p><w:pPr><w:jc w:val="right"/></w:pPr>{run("Unit 25 | MyEngine Games | ")}<w:fldSimple w:instr="PAGE"/>{run(" / ")}<w:fldSimple w:instr="NUMPAGES"/></w:p></w:ftr>',
+    'word/footer1.xml': f'<w:ftr xmlns:w="{W}"><w:p><w:pPr><w:jc w:val="center"/></w:pPr>{run("Unit 25: Full Stack Development  |  Page ")}<w:fldSimple w:instr="PAGE"/></w:p></w:ftr>',
 }
 files['[Content_Types].xml'] = files['[Content_Types].xml'].replace('</Types>', '<Default Extension="png" ContentType="image/png"/></Types>')
 for content in files.values():

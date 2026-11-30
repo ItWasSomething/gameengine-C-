@@ -1,8 +1,8 @@
-# Client approval, design review and user acceptance
+# Client approval, design review and user acceptance (B.P4, B.M2, C.P6)
 
 Version 3, 30 November 2026. This section records the review activities the learner carried out with other people, what they said, and what was done in response. Reviewer comments are recorded as the learner reported them; where a detail was not written down at the time (task timings, satisfaction scores) the record says so instead of filling it in.
 
-## Client proposal approval
+## Client proposal approval (B.P3)
 
 | Item | Record |
 |---|---|
@@ -14,7 +14,7 @@ Version 3, 30 November 2026. This section records the review activities the lear
 
 Because the client is the project owner, the independent challenge the brief intends at this stage comes from the two design reviewers below rather than from the approval itself. That limitation is discussed in the evaluation.
 
-## Design review: reviewer 1
+## Design review: reviewer 1 (B.P4)
 
 | Item | Record |
 |---|---|
@@ -25,7 +25,7 @@ Because the client is the project owner, the independent challenge the brief int
 | Strengths | No specific strengths were recorded. |
 | Concerns raised | Publish form too long. Home page too empty. Game cards too cramped. Design too monochrome. Grey text hard to read. In dark mode, the borders disappear. |
 
-## Design review: reviewer 2
+## Design review: reviewer 2 (B.P4)
 
 | Item | Record |
 |---|---|
@@ -36,7 +36,7 @@ Because the client is the project owner, the independent challenge the brief int
 | Concerns raised | Unclear how to publish a game. Unclear why GitHub is needed to log in. Unclear which version to download. On a phone, text is too small and buttons are hard to tap. |
 | Features requested | Play games in the browser; ratings or reviews; log in without GitHub; a way to report a game |
 
-## Feedback decision register
+## Feedback decision register (B.P4, B.M2)
 
 Each comment was given an ID, a decision and a reason. "Accepted" items were built in version 3 and retested (see Aim C testing). Before/after screenshots are in `figures/feedback/`.
 
@@ -59,7 +59,7 @@ Each comment was given an ID, a decision and a reason. "Accepted" items were bui
 
 12 of the 14 items were acted on (F04 in part). The two that weren't have a documented reason and a condition for revisiting them.
 
-## User acceptance session 1 (version 2)
+## User acceptance session 1 (version 2) (C.P6)
 
 | Item | Record |
 |---|---|
@@ -80,7 +80,7 @@ Each comment was given an ID, a decision and a reason. "Accepted" items were bui
 
 The overall result the learner recorded is that the session "went mostly smoothly". Times and 1–5 satisfaction scores were not recorded, so KPIs K2 and K3 cannot be stated as measured (see evaluation).
 
-## Design review round 2: version 3 (30 November 2026)
+## Design review round 2: version 3 (30 November 2026) (B.M2, BC.D2)
 
 Both reviewers looked at version 3, including the new Get MyEngine page with its downloadable editor. Their comments, as the learner reported them:
 
@@ -100,6 +100,6 @@ Both reviewers looked at version 3, including the new Get MyEngine page with its
 
 Round 2 raised no new problems: every comment confirmed a v3 or v4 change, or (F16) set a limit on further change. This closes the feedback loop. Round 1 found the problems, version 3 changed them, and round 2 confirmed the changes worked for the same people.
 
-## Recommended further testing
+## Recommended further testing (C.P6)
 
 Round 2 gives the reviewers' qualitative judgement of version 3. A timed task session would add numbers for K2/K3. It should cover publishing and a phone, recording each person's time, any help needed and a 1–5 score. Ideally it would include people who haven't seen the site before, so that discoverability is tested fairly.

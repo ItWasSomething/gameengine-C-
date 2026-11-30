@@ -1,4 +1,4 @@
-# Aim C — Test plan, cases and results
+# Aim C — Test plan, cases and results (C.P6)
 
 Version 3, 30 November 2026 (first prepared 9 November). Four methods were used, each answering a different question:
 
@@ -9,13 +9,13 @@ Version 3, 30 November 2026 (first prepared 9 November). Four methods were used,
 
 Results are taken only from logs in `evidence/` and the recorded sessions.
 
-## Strategy
+## Strategy (C.P6)
 
 Use unit tests for storage boundaries and token primitives, SQLite integration for persisted constraints, HTTP integration for middleware/API/database/file cooperation, static checks for client code, and manual/user acceptance tests for real interaction. These methods answer different questions. Prioritise cross-user access and upload handling because failures affect other people's data.
 
 Automated test command: `dotnet run --project Website/Tests/Website.Checks.csproj`. The executable harness exits nonzero if any case fails; it is not an xUnit/VSTest adapter and is not run by `dotnet test`. The main HTTP process uses Development-only identity to test application permission boundaries. The additional OAuthChecks host exercises real OAuth middleware and callbacks with simulated GitHub HTTP responses; live provider authorization remains a separate acceptance activity.
 
-## Automated case design
+## Automated case design (C.P6)
 
 | ID | Input/action | Expected outcome | Type / requirement |
 |---|---|---|---|
@@ -71,7 +71,7 @@ Automated test command: `dotnet run --project Website/Tests/Website.Checks.cspro
 
 Synthetic signature tests deliberately do not validate archive structure or image decoding. Random token uniqueness sampling is a regression check, not proof of cryptographic security. Device tests are sequential; concurrent token exchange remains unverified.
 
-## Executed results
+## Executed results (C.P6)
 
 - Initial unit/database suite: **14 passed, 0 failed**.
 - Earlier extended unit/database/HTTP suite: **27 passed, 0 failed**; retained in automated-checks.txt.
@@ -85,7 +85,7 @@ Synthetic signature tests deliberately do not validate archive structure or imag
 - UI01: smallest tap target 28 → 44 px, sort tabs 32 → 44 px, body 15 → 16 px, captions 11 → 12 px at #4d4d4d, no overflow, no exceptions (`evidence/before-metrics.json`, `evidence/after-metrics.json`).
 - Client build (v3): passed. Lint: exit 0, 15 warnings (unchanged count).
 
-## User acceptance testing
+## User acceptance testing (C.P6)
 
 Session 1 used version 2 on the learner's PC, with Төгөлдөр and Түвшинжаргал. Full record in the review section.
 
@@ -100,7 +100,7 @@ Session 1 used version 2 on the learner's PC, with Төгөлдөр and Түвш
 
 The learner recorded that the session "went mostly smoothly". No times or satisfaction scores were recorded. The design-review comments (F01–F14) gave more specific problems than the session did, and those drove iteration 3. A timed retest on v3, including publishing and rating on a phone, is the main remaining test activity.
 
-## Manual regression and accessibility checks
+## Manual regression and accessibility checks (C.P6)
 
 | ID | Steps | Expected result | Actual result |
 |---|---|---|---|
@@ -118,13 +118,13 @@ The learner recorded that the session "went mostly smoothly". No times or satisf
 | M12 | Comments and profile limits at/above boundary | Correct validation and no executable markup | Pending |
 | M13 | Delete own game, inspect metadata/files | No accessible leftover game content | Pending |
 
-## Performance and recovery plan — not executed
+## Performance and recovery plan — not executed (C.P6)
 
 For K5, seed 100 games in a disposable dataset and record machine specifications, build configuration, dataset size and five concurrent clients. Warm up, then collect at least 100 browse response times and calculate p95 and error rate. Do not use the development server's first request as the result. Compare against the agreed 500 ms target and investigate query plans before changing storage technology.
 
 For K7, stop writes, copy database and uploads together, restore into a clean test data directory and verify a profile, game, images and byte-identical ZIP. Record elapsed time and actual recovery point. Do not copy an actively written SQLite file without accounting for its journal/WAL state.
 
-## Defect and refinement register
+## Defect and refinement register (C.P6)
 
 | ID | Observation | Action/status | Retest |
 |---|---|---|---|
@@ -153,7 +153,7 @@ For K7, stop writes, copy database and uploads together, restore into a clean te
 
 Pending manual tests are left as pending; none were marked passed from source inspection.
 
-## Additional authentication and browser cases
+## Additional authentication and browser cases (C.P6)
 
 | ID | Input/action | Recorded outcome and scope |
 |---|---|---|
@@ -169,6 +169,6 @@ Pending manual tests are left as pending; none were marked passed from source in
 
 Browser checks cover selected presentation states only. They do not complete M02 keyboard publishing, M07 320-pixel/zoom acceptance or M09 assistive-technology testing. Those, the live GitHub sign-in (M10) and the timed user retest are the remaining manual activities.
 
-## Evidence files and interpretation
+## Evidence files and interpretation (C.P6)
 
 Current logs are dated 30 November 2026; the 18 November logs (including the restricted failure log) are kept for comparison. Before/after screenshots in `figures/feedback/` were captured on 30 November from seeded local servers by `capture-site.mjs`; the CRT screenshots are from 12 November. An automated test pass establishes its stated assertion, not compliance with every requirement or assessor criterion.

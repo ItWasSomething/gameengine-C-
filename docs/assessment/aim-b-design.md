@@ -1,8 +1,8 @@
-# Aim B — Software design specification
+# Aim B — Software design specification (B.P3, B.M2)
 
 Version 3.0, 30 November 2026. Version 2 (18 November) was reviewed by two people, Төгөлдөр and Түвшинжаргал. This version records what changed because of that review and why; each change carries its feedback ID (F01–F14, see the feedback decision register). Version 2 is kept unchanged in `revisions/v2-2026-11-18`. Requirement IDs refer to [requirements.csv](requirements.csv).
 
-## What changed from version 2
+## What changed from version 2 (B.M2)
 
 | Area | Version 2 (reviewed) | Version 3 | Feedback |
 |---|---|---|---|
@@ -16,7 +16,7 @@ Version 3.0, 30 November 2026. Version 2 (18 November) was reviewed by two peopl
 | Data | 8 tables | + Rating, + Report | F07, F08 |
 | Deployment | Single-host plan | Netlify front end proxying to a container; origin pinning | Learner deployment choice |
 
-## System architecture
+## System architecture (B.P3)
 
 ![Figure B1. System architecture (layers and data flow).](figures/architecture.png)
 
@@ -24,7 +24,7 @@ Version 3.0, 30 November 2026. Version 2 (18 November) was reviewed by two peopl
 
 The browser only ever talks to the Netlify address. Netlify serves the built React files and forwards `/api`, `/auth`, `/media` and `/signin-github` to the ASP.NET container as a proxy (status 200), not a redirect. That keeps the session cookie and the `X-MyEngine` CSRF header working exactly as in development, and avoids CORS. Behind a proxy the API sees its own host name, so `Site:ForceOrigin` pins the public address that OAuth uses for its callback. Without it, GitHub sign-in would set the cookie on the wrong domain. API logic remains authoritative for ownership and validation. The UI consumes DTOs rather than exposing database objects. Images use random immutable names; builds are downloaded through a counting endpoint. No image in a listing triggers downloading an executable ZIP.
 
-## User journeys and permissions
+## User journeys and permissions (B.P3)
 
 | User | Journey | Permission boundary |
 |---|---|---|
@@ -39,7 +39,7 @@ The browser only ever talks to the Netlify address. Netlify serves the built Rea
 
 Navigate to login with a local return path when an action needs authentication. Error feedback must not erase entered metadata unnecessarily. Display upload progress because a game build can take much longer than a normal JSON write.
 
-## Visual design
+## Visual design (B.P3, B.M2)
 
 ### Version 3 wireframes
 
@@ -104,7 +104,7 @@ PUBLISH
 
 On narrow screens, game cards and the game detail/download region stack vertically, with the download box directly under the screenshots. Keyboard users can use file inputs without drag-and-drop. Theme follows the system light/dark preference. Square edges and mostly monochrome styling match the editor; v3's accent is taken from the CRT panel so the page has one colour, not two competing ones.
 
-## Alternatives and justified choices
+## Alternatives and justified choices (B.M2)
 
 | Decision | Alternative | Selected approach and trade-off |
 |---|---|---|
@@ -125,7 +125,7 @@ On narrow screens, game cards and the game detail/download region stack vertical
 | Login without GitHub (F13) | Email + password accounts | Deferred: needs password storage, reset emails and abuse protection. An explanation was added instead. |
 | Browser play (F14) | WebGL/WebAssembly build | Rejected for now: a new engine target, not a website feature |
 
-## Data requirements and ERD
+## Data requirements and ERD (B.P3)
 
 ![Figure B6. Entity relationship diagram, version 3. Rating and Report (violet) were added after design review.](figures/erd-v3.png)
 
@@ -150,7 +150,7 @@ Types below are C# model types mapped by EF to SQLite. Limits describe applicati
 
 All dates use UTC conversion. Images are stored outside the database; only their relative paths are recorded. PNG/JPEG/GIF/WebP signatures are recognised, with an 8 MiB cap. These checks do not decode images or scan ZIP content. Runtime data and secrets must not be committed.
 
-## Algorithm designs
+## Algorithm designs (B.P3)
 
 ### Publish a game — FR03 / NFR01 / NFR02
 
@@ -237,7 +237,7 @@ ADMIN QUEUE: IF username not in Site:Admins → 403
 
 Requests expire after ten minutes and are in-memory. Sequential completion removes both lookups. Concurrent approval/poll requests need additional atomicity review; the current unit case does not prove single-use behaviour under concurrency.
 
-## Accessibility and inclusivity plan
+## Accessibility and inclusivity plan (B.P3)
 
 Use semantic main/header/nav, labelled fields, visible focus and readable errors. Version 2 added a bypass link and Escape handling with focus return on the account menu. Version 3 fixed what the reviewers found:
 
@@ -251,7 +251,7 @@ Still to test by hand: tab order through the whole publish flow, screen-reader n
 
 English text and Windows downloads currently limit audience reach. Explain the platform before download, avoid assuming fast broadband, show file sizes/progress, and plan localisation if users request it. System fonts provide a fallback when custom fonts are unavailable.
 
-## Reused components and third-party dependencies
+## Reused components and third-party dependencies (B.P3)
 
 | Component | Reuse | Responsibility |
 |---|---|---|
@@ -267,7 +267,7 @@ English text and Windows downloads currently limit audience reach. Explain the p
 
 Package licences should be checked with a licence-audit tool before public distribution; this table lists the main dependencies, not a full audit.
 
-## Design review and justification of changes
+## Design review and justification of changes (B.P4, B.M2)
 
 Version 2 was reviewed in person by Төгөлдөр, a graphic designer, and Түвшинжаргал, a non-developer who stands in for a typical player. Choosing one visual specialist and one ordinary user was deliberate: one looks at how the site looks, the other at whether it makes sense. Their 14 comments are in the feedback decision register with a decision and reason for each.
 
@@ -283,16 +283,16 @@ The changes were prioritised by **impact on the core journeys** (find → judge 
 
 How the changes help the requirements: FR01/FR05 (discovery and the right download) gained ratings and clearer version choice; FR03 (publishing) is easier to start; NFR04 (usability) now has measured contrast and target sizes; the new FR11/FR12 cover the two accepted feature requests. Version 1 is in `revisions/before-2026-11-18-update`, version 2 in `revisions/v2-2026-11-18`.
 
-## Refined home page and interaction decisions
+## Refined home page and interaction decisions (B.M2)
 
 The CRT effect is decorative and isolated from the search form and game list. It is lazy-loaded so its shader source is split from the main client bundle. On desktop, a two-column layout keeps the introduction/search on the left and the CRT on the right; below 860 CSS pixels it stacks. A labelled pause/resume button exposes state through aria-pressed. Reduced-motion preference produces a still image; if WebGL2 is unavailable, the dark panel remains while search and content stay usable. Rendering skips offscreen and hidden-document work.
 
 Compared with a full-page animated background, a separate panel avoids drawing moving shapes behind reading text and limits the rendering area. Compared with removing animation entirely, the chosen option retains a visual connection to a game engine while giving users control. Design review did not object to the CRT panel; v3 reuses its violet as the site accent (F04).
 
-## Design principle confirmed in review round 2
+## Design principle confirmed in review round 2 (B.M2)
 
 The reviewers saw version 3 and judged the accent colour a "great choice" that supports the hero animation (F15). They also concluded that more animation would dilute the design and put users off (F16): "a simple, authentic site beats a classy site" for this purpose (F17). This becomes the rule for future visual changes: a change has to help someone find, judge, download or post a game, not just decorate. The one animation stays contained, pausable and still under reduced motion.
 
-## Publishing flowchart
+## Publishing flowchart (B.P3)
 
 ![Figure B8. Publishing flow, validation failures and database/filesystem consistency limitations.](figures/publish-flow.png)

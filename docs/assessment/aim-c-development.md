@@ -1,12 +1,12 @@
-# Aim C — Development, iteration and deployment
+# Aim C — Development, iteration and deployment (C.P5, C.M3)
 
-## Baseline and scope
+## Baseline and scope (C.P5)
 
 The existing website contains a React/TypeScript frontend, ASP.NET API, EF/SQLite persistence, file storage and editor publishing integration. Its source is the completed implementation artefact; this pack does not recreate or claim authorship history for that baseline. The workspace also contains unrelated in-progress engine/editor edits; these were left in place.
 
 The repository folders are the source-code submission: `Website/Client/src`, `Website/Server`, `Website/Tests` and the relevant `Editor/Publishing` integration. Do not submit node_modules, build outputs, user-secrets, App_Data or personal tokens as authored source. Use the package lockfile to identify installed frontend dependencies.
 
-## Implemented layers and responsibilities
+## Implemented layers and responsibilities (C.P5)
 
 | Layer | Source | Responsibility |
 |---|---|---|
@@ -20,7 +20,7 @@ The repository folders are the source-code submission: `Website/Client/src`, `We
 
 A creator's browser submission moves through all layers: form → multipart API → validation and identity → files and database → published identifier → rendered game page. Editor publishing replaces the browser form with an authenticated API consumer while retaining server rules.
 
-## Recorded iteration: accessibility
+## Recorded iteration: accessibility (C.M3)
 
 Observed baseline: the common layout had no bypass link. The account disclosure closed on outside mouse clicks or navigation, but not Escape.
 
@@ -35,19 +35,19 @@ Reason: repeated navigation is costly for keyboard users, and focus return makes
 
 Validation: client TypeScript and production bundling pass when Node 24 is selected. Human keyboard/screen-reader validation is pending. This is narrower than claiming complete accessibility compliance.
 
-## Recorded iteration: reproducible verification
+## Recorded iteration: reproducible verification (C.M3, C.P6)
 
 The baseline documentation reported historical checks, but no dedicated website test project was present. `Website/Tests` now supplies executable unit cases, real SQLite cases and HTTP checks against an isolated process. It uses existing project dependencies rather than adding a test framework dependency. Each test prints an identifier/result, and failures return a nonzero process exit.
 
 The HTTP fixture creates a temporary database/uploads directory and a generated ZIP with a text entry. It starts only its own server process on a loopback port, uses disposable development accounts and terminates that process afterwards. It does not use the existing site database. Unit signature tests intentionally use small synthetic byte sequences to test recognition, not full file safety; the HTTP publishing case uses an actual ZIP archive.
 
-## Environment defect and resolution
+## Environment defect and resolution (C.P6)
 
 The first production build selected Node 18.20.8 through the system PATH and failed because the installed bundler imports `styleText` from `node:util`. The explicitly installed executable in `C:\Program Files\nodejs` reports Node 24.13.1. Prepending that directory to the command's PATH allowed the same build to complete. No dependency downgrade was needed.
 
 This is build-environment evidence, not a website runtime defect. Use a compatible Node version consistently in terminals and CI. The README now explains the PATH precedence issue.
 
-## Local reproduction
+## Local reproduction (C.P5)
 
 From the repository root:
 
@@ -65,7 +65,7 @@ $env:PATH = 'C:\Program Files\nodejs;' + $env:PATH
 
 Run the API in a separate terminal using `dotnet run --project Website/Server` and client development server with `npm run dev` after selecting the correct Node. The server defaults to port 5080 and Vite proxies requests in development. Dependency installation should use the lockfile (`npm ci`) on a clean workstation; do not claim a clean-machine installation was tested here.
 
-## Deployment (current): hosted on the learner's PC
+## Deployment (current): hosted on the learner's PC (C.P5)
 
 The site is live from the learner's PC. The server runs in Production mode with its own data folder, and a Cloudflare quick tunnel gives it a public `https://…trycloudflare.com` address with HTTPS. GitHub sign-in is configured through an OAuth app whose callback is that address. Verified over the public address: the home, game and Get MyEngine pages, `/api/health`, and the GitHub redirect with the correct client ID and callback (LIVE01–LIVE02 in testing).
 
@@ -77,7 +77,7 @@ The site is live from the learner's PC. The server runs in Production mode with 
 
 Limits: the site is only up while the PC is on, and a quick tunnel's address changes when the tunnel restarts (the OAuth app's URLs then have to be updated). A permanent address needs a named Cloudflare tunnel with a domain, or the container route below.
 
-## Deployment design: container route (prepared alternative)
+## Deployment design: container route (prepared alternative) (C.P5)
 
 The target is one public origin (design Figure B2):
 
@@ -102,7 +102,7 @@ Steps to finish the back end:
 
 **Known limit:** Render's free plan has no persistent disk, so the SQLite file and uploads are wiped on each redeploy. That's acceptable for a demonstration. Real use needs the paid disk (commented in `render.yaml`) and the backup/restore rehearsal in K7.
 
-## Development log
+## Development log (C.M3)
 
 | Date | Activity | Evidence / result | Remaining work |
 |---|---|---|---|
@@ -124,7 +124,7 @@ Steps to finish the back end:
 
 Effort per session was not logged in hours. The order above is the real order of work.
 
-## Recorded iteration: GitHub authentication and publishing
+## Recorded iteration: GitHub authentication and publishing (C.M3)
 
 The implementation uses a GitHub OAuth authorization-code redirect, PKCE, an HttpOnly session cookie, and a server-created profile linked to the provider's numeric identity. The editor uses the application's own device approval mechanism to obtain a revocable bearer token; enabling GitHub's separate Device Flow option is not necessary for this mechanism.
 
@@ -132,7 +132,7 @@ AuthSetup.SafeReturnUrl rejects external, backslash and control-character return
 
 During the 12 November setup session, the locally running server did not load Development user-secrets. It was restarted with Development environment variables, then a Windows event-log permission failure was resolved for that local run. The provider endpoint reported GitHub enabled and the sign-in endpoint returned HTTP 302 to github.com with the correct localhost callback and PKCE. No secret values are included in this submission. These observations verify configuration and challenge initiation, not completion of a live user-authorized callback.
 
-## Recorded iteration: CRT visual integration
+## Recorded iteration: CRT visual integration (C.M3)
 
 At the learner's request, the React Bits CRTWarp JavaScript/CSS component was integrated into the home page. Its complete source and licence are retained in Website/Client/src/components/CRTWarp. A declaration file supplies prop types to the TypeScript app. Changes are limited to the home page and supporting CSS/component files; browsing, searching and publishing continue to use the existing API.
 
@@ -144,7 +144,16 @@ The effect is limited to 30 FPS and a maximum device pixel ratio of 1.5. The pau
 
 ![Figure C3. Reduced-motion implementation at 390×844, captured 12 November 2026.](figures/crt-reduced-motion.png)
 
-## Iteration 3: refinement from design review (30 November 2026)
+## Evidence update: 18 November 2026
+
+At this date the assessor had approved the alternative project and no user testing had yet taken place (both since done; see the 30 November update). Version 1 documents and the previous Word files are retained under revisions/before-2026-11-18-update; the technical refinements above form version 2.
+
+Fresh automated verification outside the restricted Windows process environment completed with 33 passed and 0 failed. The first restricted run completed with 19 passed and 14 failed after authentication requests encountered environment-related failures; both logs are retained. The successful unrestricted run resolves that verification issue for this environment, but does not establish clean-machine portability. The TypeScript/Vite build passed; lint exited successfully with 15 warnings. No warning-free claim is made.
+
+Source reference at export: Git HEAD 3a63f505ec6b2b87cd10c27bd89563d8d4d80b0e plus uncommitted changes. The accompanying curated source archive and SHA-256 manifest identify the actual snapshot more precisely than HEAD alone. Unrelated graphics-engine, rewind and movement changes are excluded from the assessment snapshot.
+
+
+## Iteration 3: refinement from design review (30 November 2026) (C.M3, B.M2)
 
 This is the feedback-driven iteration. The process:
 
@@ -196,16 +205,7 @@ This is the feedback-driven iteration. The process:
 
 All before/after images, including the mobile game page, login and publish pages, are in `figures/feedback/` with matching `before-`/`after-` names.
 
-## Evidence update: 18 November 2026
-
-At this date the assessor had approved the alternative project and no user testing had yet taken place (both since done; see the 30 November update). Version 1 documents and the previous Word files are retained under revisions/before-2026-11-18-update; the technical refinements above form version 2.
-
-Fresh automated verification outside the restricted Windows process environment completed with 33 passed and 0 failed. The first restricted run completed with 19 passed and 14 failed after authentication requests encountered environment-related failures; both logs are retained. The successful unrestricted run resolves that verification issue for this environment, but does not establish clean-machine portability. The TypeScript/Vite build passed; lint exited successfully with 15 warnings. No warning-free claim is made.
-
-Source reference at export: Git HEAD 3a63f505ec6b2b87cd10c27bd89563d8d4d80b0e plus uncommitted changes. The accompanying curated source archive and SHA-256 manifest identify the actual snapshot more precisely than HEAD alone. Unrelated graphics-engine, rewind and movement changes are excluded from the assessment snapshot.
-
-
-## Iteration 4: downloadable editor and hosting (30 November 2026)
+## Iteration 4: downloadable editor and hosting (30 November 2026) (C.M3, C.P5)
 
 The home page and publish page told people to "build your game in the MyEngine editor", but the site gave no way to get it. The only route was cloning the GitHub repository and running it from a terminal. Iteration 4 closes that gap, and round 2 of design review (F19) confirmed it.
 

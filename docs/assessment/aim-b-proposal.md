@@ -1,16 +1,16 @@
-# Aim B — Project proposal
+# Aim B — Project proposal (B.P3)
 
 Version 3.0, 30 November 2026. Version 2 (18 November) was approved by the client and taken to design review. Version 3 adds the two features and the changed priorities that came out of that review (F07, F08, F13, F14 in the feedback register). Earlier versions are kept in `revisions/`.
 
 The assessor approved MyEngine Games as the alternative to the Dern-Support scenario. The website already existed in a first form before this proposal. The proposal therefore treats that build as the baseline and plans its refinement; it is not presented as a plan written before any code.
 
-## Business context and problem
+## Business context and problem (B.P3)
 
 The client is the MyEngine project owner. MyEngine is a C# game engine used to build playable projects and to demonstrate development in a devlog series. Creators who use it need to distribute games and updates; players need to find a game, judge whether it is worth downloading, and get the right file. Today that means passing ZIP files around in chat messages. That gives no store page, no version history, no way to know which file is newest, and no way to flag a broken or unsafe upload.
 
 The proposed solution is **MyEngine Games**: a game-sharing website with creator profiles, searchable listings, screenshots, versioned Windows downloads, likes, comments and star ratings, and a reporting route for problem uploads. The engine's editor can sign in through the browser and publish a new version directly using the same API.
 
-## Stakeholders and scope
+## Stakeholders and scope (B.P3)
 
 | Stakeholder | Need | Success evidence |
 |---|---|---|
@@ -25,7 +25,7 @@ The proposed solution is **MyEngine Games**: a game-sharing website with creator
 
 **Out of scope:** game-engine rendering, payments, multiplayer hosting, playing games in the browser (requested in review, F14; rejected because it would need a new engine build target), and non-GitHub accounts (F13; deferred with reasons). Downloading an uploaded executable never certifies it safe, which is why reporting was added.
 
-## Proposed technical approach
+## Proposed technical approach (B.P3)
 
 - **Front end:** React 19 + TypeScript, built by Vite.
 - **Back end:** ASP.NET Core minimal APIs (.NET 10).
@@ -36,7 +36,7 @@ The proposed solution is **MyEngine Games**: a game-sharing website with creator
 
 This reuses working code and limits new work to what the review and tests show is needed. A Node back end would duplicate working server logic and break the C# editor integration. SQLite suits a single-instance site of this size; moving to a database service and object storage is a growth option, not a starting cost.
 
-## Requirements and measurable success criteria
+## Requirements and measurable success criteria (B.P3)
 
 The authoritative list is [requirements.csv](requirements.csv) (FR01–FR12, NFR01–NFR08). FR11 (ratings) and FR12 (reports) were added in version 3.
 
@@ -52,7 +52,7 @@ The authoritative list is [requirements.csv](requirements.csv) (FR01–FR12, NFR
 
 K6 was made more specific in version 3. Review showed the real problems were size and contrast, which can be measured objectively.
 
-## Risks and implications
+## Risks and implications (B.P3)
 
 | Risk | Likelihood / impact | Treatment | Status in v3 |
 |---|---|---|---|
@@ -73,7 +73,7 @@ K6 was made more specific in version 3. Review showed the real problems were siz
 - The operator needs hosting with a persistent disk, a backup routine, and a moderator who checks the report queue.
 - Costs depend on the host. A free tier is enough for a demonstration but loses data on redeploy, so real use needs a small paid plan with a disk.
 
-## Work plan and what actually happened
+## Work plan and what actually happened (B.P3, C.M3)
 
 | Stage | Deliverable | Planned | Actual |
 |---|---|---|---|

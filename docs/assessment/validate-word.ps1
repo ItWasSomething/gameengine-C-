@@ -11,6 +11,11 @@ try {
         $document = $null
         try {
             $document = $word.Documents.Open($path, $false, $false)
+            # Fill the contents page (TOC field), then refresh its page numbers
+            # once the TOC's own length has settled the pagination.
+            foreach ($toc in $document.TablesOfContents) { $toc.Update() | Out-Null }
+            $document.Repaginate()
+            foreach ($toc in $document.TablesOfContents) { $toc.UpdatePageNumbers() | Out-Null }
             $document.Fields.Update() | Out-Null
             $document.Repaginate()
             $pages = $document.ComputeStatistics(2)
