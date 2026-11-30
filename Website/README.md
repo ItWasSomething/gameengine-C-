@@ -146,8 +146,9 @@ Cloudflare tunnel (needs a domain on a free Cloudflare account) or a host below.
 
 `powershell -File tools/package-editor.ps1 -Version 0.1.0` builds
 `artifacts/editor-dist/MyEngine-Editor-win64.zip`: the editor as `MyEngine.exe`,
-a ready-built game player in `Player/` (so Build Game needs no .NET SDK) and the
-sample project. Upload it to a GitHub release with exactly that file name; the
+a ready-built game player in `Player/` (so Build Game needs no .NET SDK), the
+sample project, and `Samples/Movement Shooter/` (the FPS mode as a playable game:
+a player copy whose `game.json` has `"mode": "fps"`). Upload it to a GitHub release with exactly that file name; the
 site's `/get` page links to `releases/latest/download/MyEngine-Editor-win64.zip`,
 which always serves the newest release.
 

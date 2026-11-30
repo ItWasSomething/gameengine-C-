@@ -6,6 +6,7 @@
 #   ├─ Player/                 ready-built game player — File → Build Game copies
 #   │                          it, so making a game needs no .NET SDK
 #   ├─ SampleProject/          the demo project shown in the Project Hub
+#   ├─ Samples/Movement Shooter/  the FPS wave shooter, ready to play
 #   └─ README.txt
 #
 # Usage (repo root):  powershell -File tools/package-editor.ps1 -Version 0.1.0
@@ -52,6 +53,25 @@ Get-ChildItem $sampleFrom -Recurse -File | Where-Object {
     Copy-Item $_.FullName $target
 }
 
+Write-Host '== Sample game: Movement Shooter'
+# The FPS wave shooter is engine code (Engine/Fps), not an editor project, so
+# it ships as a ready-to-play game: a copy of the player whose game.json says
+# "mode": "fps" (Game/Program.cs). A full copy rather than a shortcut, so the
+# folder can be zipped and shared on its own.
+$shooter = Join-Path $app 'Samples/Movement Shooter'
+Copy-Item -Recurse (Join-Path $app 'Player') $shooter
+Move-Item (Join-Path $shooter 'Game.exe') (Join-Path $shooter 'Movement Shooter.exe')
+'{ "name": "Movement Shooter", "mode": "fps" }' | Set-Content -Encoding UTF8 (Join-Path $shooter 'game.json')
+@"
+Movement Shooter - a wave shooter made with MyEngine.
+
+Run "Movement Shooter.exe". Survive endless waves in a retro arena.
+
+WASD move - Shift sprint - mouse look - Space jump
+Run along a wall to wall-run, jump off it to wall-jump. Rockets let you rocket-jump.
+Left mouse fire - 1-4 or mouse wheel switch weapon - R reload - Esc pause
+"@ | Set-Content -Encoding UTF8 (Join-Path $shooter 'README.txt')
+
 @"
 MyEngine $Version - a from-scratch C# game engine with a Unity-style editor.
 
@@ -61,6 +81,7 @@ Run MyEngine.exe. Nothing else to install (the .NET runtime is included).
 - Scripts: C# files in a project's Assets folder compile automatically.
 - File > Build Game makes a .zip of your game that anyone can play.
 - File > Publish to MyEngine Games uploads it to the website.
+- Samples\Movement Shooter: a ready-to-play wave shooter made with the engine.
 
 Windows 10/11, 64-bit, with an OpenGL 3.3 graphics driver.
 Keep this folder together: MyEngine.exe needs the files next to it.

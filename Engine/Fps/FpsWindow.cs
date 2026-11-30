@@ -91,9 +91,11 @@ public sealed class FpsWindow
 
     private Vector2D<int> _windowSize;
     private Matrix4x4 _hudProjection;
+    private readonly string _baseTitle;   // the live stats are appended to this
 
     public FpsWindow(string title = "My Engine - FPS", int width = 1280, int height = 720)
     {
+        _baseTitle = title;
         _windowSize = new Vector2D<int>(width, height);
         var options = WindowOptions.Default with
         {
@@ -704,7 +706,7 @@ public sealed class FpsWindow
             _ => $"Wave {_world.Wave}  |  HP {_world.Player.Health}  |  {weapon.Definition.Name} {ammo}  |  Enemies {_world.EnemiesAlive}  |  Kills {_world.Kills}",
         };
         if (_menuOpen) status = _runInProgress ? "Paused" : "Main menu";
-        _window.Title = $"My Engine - FPS  |  {status}  |  {_framesPerSecond} fps";
+        _window.Title = $"{_baseTitle}  |  {status}  |  {_framesPerSecond} fps";
     }
 
     private void OnResize(Vector2D<int> size)
