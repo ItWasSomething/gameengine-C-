@@ -39,7 +39,3 @@ The assessor decides achievement; this table only shows where each piece of evid
 | Reproduction scripts | `capture-site.mjs` (seed + screenshot + metrics), `render-design-figures.mjs`, `export-word.py` |
 | Source | `Website/Client`, `Website/Server`, `Website/Tests`, `Editor/Publishing`; deployment files `Website/Dockerfile`, `render.yaml`, `Website/Client/netlify.toml` |
 | Source snapshot | `submission/MyEngine-Unit25-source-2026-11-30.zip` (53 files) with `source-manifest-sha256.csv` |
-
-## Declaration of assistance
-
-AI assistance was used for code changes, document drafting, figure production and verification. All information about the reviewers, the user session and the client comes from the learner's own account of those sessions; nothing was added to it.

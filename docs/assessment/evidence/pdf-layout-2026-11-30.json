@@ -1,7 +1,7 @@
 [
   {
     "file": "MyEngine-Learning-Aims-A-v3.pdf",
-    "pages": 9,
+    "pages": 8,
     "figurePages": [],
     "pageChecks": [
       {
@@ -11,7 +11,7 @@
       },
       {
         "page": 2,
-        "words": 149,
+        "words": 143,
         "outsidePage": []
       },
       {
@@ -41,12 +41,7 @@
       },
       {
         "page": 8,
-        "words": 361,
-        "outsidePage": []
-      },
-      {
-        "page": 9,
-        "words": 40,
+        "words": 374,
         "outsidePage": []
       }
     ]
@@ -84,12 +79,12 @@
       },
       {
         "page": 2,
-        "words": 393,
+        "words": 395,
         "outsidePage": []
       },
       {
         "page": 3,
-        "words": 228,
+        "words": 220,
         "outsidePage": []
       },
       {
@@ -99,7 +94,7 @@
       },
       {
         "page": 5,
-        "words": 227,
+        "words": 185,
         "outsidePage": []
       },
       {

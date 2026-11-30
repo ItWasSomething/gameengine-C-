@@ -163,6 +163,4 @@ The following reference list identifies the sources supporting factual descripti
 4. W3C (n.d.). How to Meet WCAG: Quick Reference. https://www.w3.org/WAI/WCAG22/quickref/ (accessed 18 November 2026). Primary accessibility criteria and guidance (contrast 1.4.3, target size 2.5.5/2.5.8).
 5. MyEngine Games project: source code (Website/Client, Website/Server, Editor/Publishing), design review and test evidence (Learning Aims B and C pack, 30 November 2026). Primary evidence for the project examples.
 
-## Preparation and attribution
-
-AI assistance was used for drafting, source checking and document preparation; this is acknowledged in the centre's declaration. Industry outcomes are reasoned from the cited sources, not measured.
+Industry outcomes in this report are reasoned from the cited sources, not measured.
