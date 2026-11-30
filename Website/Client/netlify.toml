@@ -1,0 +1,44 @@
+# Netlify serves the React pages; everything dynamic is proxied to the ASP.NET
+# back end (see render.yaml). "status = 200" makes these *proxies*, not
+# redirects: the browser keeps talking to the Netlify address, so the login
+# cookie and the X-MyEngine CSRF check work exactly as in local development.
+#
+# Netlify site settings: Base directory = Website/Client
+# Then replace YOUR-BACKEND below with the Render service address.
+
+[build]
+  command = "npm run build"
+  publish = "../Server/wwwroot"     # vite.config.ts writes the build there
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[[redirects]]
+  from = "/api/*"
+  to = "https://YOUR-BACKEND.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/auth/*"
+  to = "https://YOUR-BACKEND.onrender.com/auth/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/signin-github"
+  to = "https://YOUR-BACKEND.onrender.com/signin-github"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/media/*"
+  to = "https://YOUR-BACKEND.onrender.com/media/:splat"
+  status = 200
+  force = true
+
+# Every other path is a page of the React app (/games/foo, /new, ...).
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

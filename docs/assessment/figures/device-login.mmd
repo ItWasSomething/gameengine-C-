@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant E as Editor
+    participant A as API
+    participant B as Signed-in browser
+    E->>A: POST /api/device/start
+    A-->>E: secret device code + human code + expiry
+    E->>B: Open verification URL
+    B->>A: Approve human code
+    E->>A: Poll with secret device code
+    A->>A: Remove request and store token hash
+    A-->>E: Plaintext API token once
+    E->>A: Publish with Bearer token

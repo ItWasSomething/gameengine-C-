@@ -1,0 +1,31 @@
+# Render "Blueprint" for the MyEngine Games back end (render.com → New →
+# Blueprint → pick this repo). Builds Website/Dockerfile.
+#
+# Values marked sync: false are asked for in Render's dashboard — never commit
+# them. See Website/README.md → "Deploy: Netlify + Render".
+services:
+  - type: web
+    name: myengine-games-api
+    runtime: docker
+    dockerfilePath: ./Website/Dockerfile
+    dockerContext: ./Website
+    healthCheckPath: /api/health
+    # The free plan has NO persistent disk: the database and uploads are wiped
+    # on every redeploy/restart. Fine for a demo; for real use switch to a paid
+    # plan and uncomment the disk below.
+    plan: free
+    # disk:
+    #   name: site-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    envVars:
+      - key: Site__ForceOrigin        # your Netlify address, e.g. https://myengine-games.netlify.app
+        sync: false
+      - key: Site__PublicUrl          # same address (used in the editor's device-login link)
+        sync: false
+      - key: Site__Admins             # comma-separated GitHub usernames who can see reports
+        sync: false
+      - key: GitHub__ClientId
+        sync: false
+      - key: GitHub__ClientSecret
+        sync: false

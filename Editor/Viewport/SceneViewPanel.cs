@@ -28,7 +28,9 @@ public sealed class SceneViewPanel : IDisposable
     private readonly EditorCamera _camera = new();
     private readonly TransformGizmo _gizmo = new();
     private bool _showGrid = true;
+    private bool _showTrails = true;
     private float _fpsSmoothed = 60;
+    private string? _renderError;
 
     public bool IsFocused { get; private set; }
 
@@ -51,6 +53,9 @@ public sealed class SceneViewPanel : IDisposable
     public void Draw(float dt)
     {
         _fpsSmoothed += (1f / MathF.Max(dt, 1e-4f) - _fpsSmoothed) * 0.05f;
+        // A hitch (a script compile, a big scene load) would otherwise make
+        // the camera's smoothing jump a long way in one frame.
+        dt = MathF.Min(dt, 0.1f);
         _camera.Update(dt);
 
         // Side padding = the card gap, so the image sits inside the card.
@@ -82,17 +87,29 @@ public sealed class SceneViewPanel : IDisposable
         HandleInput(dt, size, imageMin, view, hovered, active);
 
         // ---- Render ----
-        _renderer.Render(_ctx.Scene, view, _output);
-        if (_showGrid) DrawGrid(view);
-        DrawIcons();
-        foreach (var line in Debug.PendingLines) _debug.Line(line.Start, line.End, line.Color);
-        if (_ctx.Selected is { } selected && selected)
+        // A rendering bug shouldn't take the whole editor down with it: log
+        // it once and keep the UI alive so you can save.
+        try
         {
-            DrawSelection(selected);
-            _gizmo.Draw(_debug, selected.transform, view);
+            _renderer.Render(_ctx.Scene, view, _output);
+            if (_showGrid) DrawGrid(view);
+            DrawIcons();
+            foreach (var line in Debug.PendingLines) _debug.Line(line.Start, line.End, line.Color);
+            if (_ctx.Selected is { } selected && selected)
+            {
+                DrawSelection(selected);
+                DrawMotionTrail(selected);
+                _gizmo.Draw(_debug, selected.transform, view);
+            }
+            DrawOverlays?.Invoke(_debug, view);
+            _debug.Flush(view.View, view.Projection);
+            _renderError = null;
         }
-        DrawOverlays?.Invoke(_debug, view);
-        _debug.Flush(view.View, view.Projection);
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            if (_renderError != e.Message) Engine.Log.Error($"Scene view render failed: {e.GetType().Name}: {e.Message}");
+            _renderError = e.Message;
+        }
         _gl.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
 
         // Flip V: GL textures start at the bottom row, ImGui images at the top.
@@ -100,6 +117,7 @@ public sealed class SceneViewPanel : IDisposable
             0xFFFFFFFF, 0);
         DrawScreenOverlays?.Invoke(ImGui.GetWindowDrawList(), imageMin, size, view);
         DrawStatsOverlay(imageMin, size);
+        DrawHud(imageMin, size);
         EditorTheme.DrawFocusOutline(imageMin, imageMin + size);
         ImGui.End();
     }
@@ -124,6 +142,9 @@ public sealed class SceneViewPanel : IDisposable
         if (ImGui.IsItemHovered()) ImGui.SetTooltip("Snap moves to 0.25 m, rotations to 15°, scale to 0.1 (hold Ctrl to toggle)");
         ImGui.SameLine();
         ImGui.Checkbox("Grid", ref _showGrid);
+        ImGui.SameLine();
+        ImGui.Checkbox("Trails", ref _showTrails);
+        if (ImGui.IsItemHovered()) ImGui.SetTooltip("While playing, draw the selected object's recorded path (from the Timeline)");
         ImGui.SameLine();
         ImGui.TextDisabled($"   fly speed {_camera.FlySpeed:0.#} m/s");
         ImGui.Dummy(new Vector2(0, 2));
@@ -170,7 +191,7 @@ public sealed class SceneViewPanel : IDisposable
         {
             _camera.Look(io.MouseDelta);
             var move = new Vector3(Key(ImGuiKey.D) - Key(ImGuiKey.A), Key(ImGuiKey.E) - Key(ImGuiKey.Q), Key(ImGuiKey.W) - Key(ImGuiKey.S));
-            _camera.Fly(move, io.KeyShift, dt);
+            _camera.Fly(move, io.KeyShift);
             if (io.MouseWheel != 0) _camera.AdjustFlySpeed(io.MouseWheel);
             return;
         }
@@ -227,12 +248,94 @@ public sealed class SceneViewPanel : IDisposable
 
     private static float Key(ImGuiKey key) => ImGui.IsKeyDown(key) ? 1f : 0f;
 
+    // Frames the whole object, children included: the world-space box around
+    // every mesh in the hierarchy (a duck made of six spheres frames as one
+    // duck, not as its root's empty point).
     public void FrameSelected()
     {
         if (_ctx.Selected is not { } go) return;
-        var s = go.transform.lossyScale;
-        float radius = go.GetComponent<MeshFilter>() != null ? MathF.Max(s.X, MathF.Max(s.Y, s.Z)) * 0.6f : 0.5f;
-        _camera.FocusOn(go.transform.position, radius);
+        var min = new Vector3(float.MaxValue);
+        var max = new Vector3(float.MinValue);
+        foreach (var filter in go.GetComponentsInChildren<MeshFilter>())
+        {
+            var mesh = _renderer.GetMesh(filter.mesh);
+            var m = filter.transform.localToWorldMatrix;
+            for (int i = 0; i < 8; i++)
+            {
+                var corner = new Vector3((i & 1) == 0 ? mesh.BoundsMin.X : mesh.BoundsMax.X,
+                                         (i & 2) == 0 ? mesh.BoundsMin.Y : mesh.BoundsMax.Y,
+                                         (i & 4) == 0 ? mesh.BoundsMin.Z : mesh.BoundsMax.Z);
+                var p = Vector3.Transform(corner, m);
+                min = Vector3.Min(min, p);
+                max = Vector3.Max(max, p);
+            }
+        }
+        if (min.X > max.X) _camera.FocusOn(go.transform.position, 0.5f);   // no meshes: lights, cameras, empties
+        else _camera.FocusOn((min + max) / 2, (max - min).Length() / 2);
+    }
+
+    // Where the selected object has been, from the rewind recording: a line
+    // through its recorded positions, fading into the past, with a dot every
+    // half second. Rewound? The part after the playhead (the future you've
+    // stepped back from) is drawn fainter.
+    private void DrawMotionTrail(GameObject go)
+    {
+        var rewind = _ctx.Rewind;
+        if (!_showTrails || !_ctx.IsPlaying || rewind.Count < 2) return;
+        var frames = rewind.Frames;
+        var id = go.instanceId;
+        int step = Math.Max(1, frames.Count / 400);   // cap the cost on long buffers
+        int hint = 0;
+        Vector3? previous = null;
+        float lastDotTime = float.NegativeInfinity;
+        float newest = frames[^1].UnscaledTime;
+        var trail = new Color(1f, 1f, 1f, 1f);
+
+        for (int f = 0; f < frames.Count; f += step)
+        {
+            var objects = frames[f].Objects;
+            // Objects keep their order between frames unless something was
+            // spawned or destroyed, so the last index is nearly always right.
+            if (hint >= objects.Length || objects[hint].Id != id) hint = Array.FindIndex(objects, o => o.Id == id);
+            if (hint < 0) { previous = null; hint = 0; continue; }
+            var p = objects[hint].WorldPosition;
+            float age = (newest - frames[f].UnscaledTime) / MathF.Max(rewind.BufferSeconds, 0.01f);
+            float alpha = Math.Clamp(1f - age, 0.08f, 1f) * (f > rewind.Cursor ? 0.25f : 0.8f);
+            if (previous is { } q && Vector3.DistanceSquared(p, q) < 400f) _debug.Line(q, p, trail.WithAlpha(alpha));
+            if (frames[f].UnscaledTime - lastDotTime >= 0.5f)
+            {
+                _debug.WireSphere(p, 0.03f, trail.WithAlpha(alpha));
+                lastDotTime = frames[f].UnscaledTime;
+            }
+            previous = p;
+        }
+    }
+
+    // Transient readouts on the image: the gizmo's drag amount next to the
+    // cursor, and the fly speed for a moment after it changes.
+    private void DrawHud(Vector2 min, Vector2 size)
+    {
+        var dl = ImGui.GetWindowDrawList();
+        if (_gizmo.DragReadout is { } readout)
+            Badge(dl, ImGui.GetMousePos() + new Vector2(18, 14), readout, 1f);
+
+        float since = (float)(ImGui.GetTime() - _camera.FlySpeedChangedAt);
+        if (since < 1.2f)
+        {
+            string text = $"Fly speed {_camera.FlySpeed:0.0} m/s";
+            var ts = ImGui.CalcTextSize(text);
+            Badge(dl, min + new Vector2((size.X - ts.X) / 2, size.Y / 2 - ts.Y / 2), text, Math.Clamp((1.2f - since) / 0.3f, 0, 1));
+        }
+
+        if (_renderError != null)
+            Badge(dl, min + new Vector2(10, size.Y - 30), "Render error — see the Console", 1f, EditorTheme.Error);
+    }
+
+    private static void Badge(ImDrawListPtr dl, Vector2 pos, string text, float alpha, Vector4? color = null)
+    {
+        var ts = ImGui.CalcTextSize(text);
+        dl.AddRectFilled(pos - new Vector2(6, 3), pos + ts + new Vector2(6, 3), Widgets.U32(new Vector4(0, 0, 0, 0.75f * alpha)));
+        dl.AddText(pos, Widgets.U32(EditorTheme.WithAlpha(color ?? EditorTheme.Text, alpha)), text);
     }
 
     // ---- Overlays -------------------------------------------------------------

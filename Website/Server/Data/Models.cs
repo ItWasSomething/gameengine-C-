@@ -39,6 +39,40 @@ public class Game
     public List<GameVersion> Versions { get; set; } = new();
     public List<Like> Likes { get; set; } = new();
     public List<Comment> Comments { get; set; } = new();
+    public List<Rating> Ratings { get; set; } = new();
+    public List<Report> Reports { get; set; } = new();
+}
+
+// A 1–5 star rating. Added after design review (Түвшинжаргал asked for
+// ratings, not just likes): a like says "I enjoyed it", a rating says how
+// much. One per user per game, like Like — the composite key enforces it.
+public class Rating
+{
+    public int UserId { get; set; }
+    public int GameId { get; set; }
+    public int Stars { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+}
+
+// "Report this game" — also from design review. Uploads are Windows .exe
+// builds, so players need a way to flag a broken, unsafe or stolen game
+// for the site admins (Site:Admins in config). One open report per user
+// per game: reporting again updates the existing report instead of
+// letting one person flood the queue.
+public class Report
+{
+    public static readonly string[] Reasons = ["broken", "malware", "inappropriate", "stolen", "other"];
+
+    public int Id { get; set; }
+    public int GameId { get; set; }
+    public Game Game { get; set; } = null!;
+    public int ReporterId { get; set; }
+    public User Reporter { get; set; } = null!;
+    public required string Reason { get; set; }
+    public string Details { get; set; } = "";
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime? ResolvedAt { get; set; }
 }
 
 public class GameTag

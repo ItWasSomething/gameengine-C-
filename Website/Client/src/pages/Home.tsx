@@ -1,11 +1,14 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, type PagedGames, type TagCount } from '../api'
 import { Empty, GameCardView, GridSkeleton, useTitle } from '../components/ui'
 
+const CRTWarp = lazy(() => import('../components/CRTWarp/CRTWarp.jsx'))
+
 const SORTS = [
   ['new', 'Newest'],
   ['popular', 'Popular'],
+  ['rated', 'Top rated'],
   ['downloads', 'Most downloaded'],
   ['updated', 'Updated'],
 ] as const
@@ -23,6 +26,7 @@ export function Home() {
   const [data, setData] = useState<PagedGames | null>(null)
   const [tags, setTags] = useState<TagCount[]>([])
   const [error, setError] = useState<string | null>(null)
+  const [crtPaused, setCrtPaused] = useState(false)
   useTitle('')
 
   useEffect(() => { setDraft(q) }, [q])
@@ -49,15 +53,61 @@ export function Home() {
   return (
     <>
       <section className="hero">
-        <div className="wrap">
+        <div className="wrap hero-grid">
+          <div className="hero-copy">
           <h1>Games made with MyEngine.</h1>
           <p>Download free games built on a from-scratch C# engine — or post your own with screenshots, a description and a build.</p>
           <form className="search" style={{ marginTop: 32, maxWidth: 720 }} onSubmit={e => { e.preventDefault(); update({ q: draft.trim() || null }) }}>
             <input value={draft} onChange={e => setDraft(e.target.value)} placeholder="Search games, tags…" aria-label="Search games" />
             <button type="submit">Search</button>
           </form>
+          </div>
+          <div className="hero-crt">
+            <div className="hero-crt-picture" aria-hidden="true">
+              <Suspense fallback={null}>
+                <CRTWarp
+                  color="#c755f7"
+                  backgroundColor="#120f17"
+                  mask="aperture"
+                  curvature={0.25}
+                  persistence={0.4}
+                  fps={30}
+                  dpr={1.5}
+                  flicker={crtPaused ? 0 : 0.05}
+                  noise={crtPaused ? 0 : 0.1}
+                  interference={crtPaused ? 0 : 0.2}
+                  mouseReact={!crtPaused}
+                  changeOnClick={false}
+                  paused={crtPaused}
+                />
+              </Suspense>
+            </div>
+            <button
+              type="button"
+              className="hero-crt-toggle"
+              aria-pressed={crtPaused}
+              onClick={() => setCrtPaused(value => !value)}
+            >
+              {crtPaused ? 'Resume animation' : 'Pause animation'}
+            </button>
+          </div>
         </div>
       </section>
+
+      {/* Design review: the home page felt empty and first-time visitors
+          didn't know what to do with a .zip. Three plain steps answer both. */}
+      {!filtered && (
+        <section className="how" aria-labelledby="how-title">
+          <div className="wrap">
+            <h2 id="how-title" className="visually-hidden">How it works</h2>
+            <ol className="how-steps">
+              <li><b>01</b><div><h3>Find a game</h3><p>Search, or tap a tag like <i>platformer</i> or <i>puzzle</i>. Ratings show what others enjoyed.</p></div></li>
+              <li><b>02</b><div><h3>Download &amp; play</h3><p>You get a .zip for Windows. Unzip it and double-click the .exe. No account needed.</p></div></li>
+              <li><b>03</b><div><h3>Share your own</h3><p><Link to="/get">Get the MyEngine editor</Link> (free), build your game, then <Link to="/new">post it</Link>: a title and a .zip is all it takes.</p></div></li>
+            </ol>
+          </div>
+        </section>
+      )}
 
       <div className="wrap">
         <div className="toolbar">

@@ -1,0 +1,12 @@
+{
+  "capturedAt": "2026-11-30T12:19:45.897Z",
+  "base": "http://127.0.0.1:5090",
+  "mobileViewport": "390x844",
+  "smallestTagTapPx": 28,
+  "smallestSortTapPx": 32,
+  "labelFontPx": "11px",
+  "labelColor": "rgb(107, 107, 107)",
+  "bodyFontPx": "15px",
+  "horizontalOverflow": false,
+  "uncaughtExceptions": []
+}

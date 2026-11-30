@@ -40,7 +40,7 @@ for (int i = 0; i < args.Length; i++)
         case "--frames" when i + 1 < args.Length: frames = int.Parse(args[++i]); break;
         case "--play": play = true; break;
         case "--hub": hub = true; break;
-        case "--window" when i + 1 < args.Length: window = args[++i]; break;   // build | publish | shortcuts
+        case "--window" when i + 1 < args.Length: window = args[++i]; break;   // build | publish | shortcuts | fakecrash
         case "--select" when i + 1 < args.Length: select = args[++i]; break;
         case "--script" when i + 1 < args.Length: script = Path.GetFullPath(args[++i]); break;
         default: project = Path.GetFullPath(args[i]); break;
@@ -54,6 +54,9 @@ new EditorApp(new EditorOptions(project, screenshot, frames, play, select, scrip
 
 static string FindSampleProject()
 {
+    // Downloaded editor: SampleProject ships next to MyEngine.exe.
+    string bundled = Path.Combine(AppContext.BaseDirectory, "SampleProject");
+    if (Directory.Exists(Path.Combine(bundled, "Assets"))) return bundled;
     for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
         if (File.Exists(Path.Combine(dir.FullName, "MyEngine.slnx")))
             return Path.Combine(dir.FullName, "SampleProject");

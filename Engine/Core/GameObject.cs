@@ -64,6 +64,10 @@ public sealed class GameObject : EngineObject
         if (wasActive != activeInHierarchy) scene?.OnActiveInHierarchyChanged(this, activeInHierarchy);
     }
 
+    // Sets the flag without OnEnable/OnDisable — for the rewind debugger,
+    // which puts back a past state rather than *changing* it.
+    internal void SetActiveSilently(bool value) => _activeSelf = value;
+
     public bool CompareTag(string other) => tag == other;
 
     // ---- Components ------------------------------------------------------------

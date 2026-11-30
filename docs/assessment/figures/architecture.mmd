@@ -1,0 +1,9 @@
+flowchart LR
+    B[Browser: React and TypeScript] -->|same-origin HTTP JSON and multipart| A[ASP.NET API]
+    E[MyEngine editor] -->|Bearer token and multipart| A
+    A --> Q[EF Core]
+    Q --> D[(SQLite)]
+    A --> F[Upload file store]
+    B -->|sign-in redirect| G[GitHub OAuth]
+    G -->|callback| A
+    P[HTTPS reverse proxy] --> A

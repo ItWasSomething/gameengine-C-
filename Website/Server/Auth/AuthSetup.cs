@@ -22,6 +22,10 @@ public static class AuthSetup
     public static bool GitHubConfigured(IConfiguration config) =>
         !string.IsNullOrWhiteSpace(config["GitHub:ClientId"]) && !string.IsNullOrWhiteSpace(config["GitHub:ClientSecret"]);
 
+    public static string SafeReturnUrl(string? url) =>
+        !string.IsNullOrEmpty(url) && url.StartsWith('/') && !url.StartsWith("//") &&
+        !url.Contains('\\') && !url.Any(char.IsControl) ? url : "/";
+
     public static void AddSiteAuth(this WebApplicationBuilder builder)
     {
         var auth = builder.Services.AddAuthentication(o =>
@@ -55,12 +59,20 @@ public static class AuthSetup
                 o.ClientId = builder.Configuration["GitHub:ClientId"]!;
                 o.ClientSecret = builder.Configuration["GitHub:ClientSecret"]!;
                 o.CallbackPath = "/signin-github";
+                o.UsePkce = true;
                 o.AuthorizationEndpoint = "https://github.com/login/oauth/authorize";
                 o.TokenEndpoint = "https://github.com/login/oauth/access_token";
                 o.UserInformationEndpoint = "https://api.github.com/user";
                 o.Scope.Add("read:user");
                 o.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
                 o.Events.OnCreatingTicket = OnGitHubSignedIn;
+                o.Events.OnRemoteFailure = ctx =>
+                {
+                    ctx.HandleResponse();
+                    string next = SafeReturnUrl(ctx.Properties?.RedirectUri);
+                    ctx.Response.Redirect(ctx.Request.PathBase + "/login?githubError=1&next=" + Uri.EscapeDataString(next));
+                    return Task.CompletedTask;
+                };
             });
         }
 

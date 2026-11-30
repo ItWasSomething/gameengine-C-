@@ -1,0 +1,43 @@
+C:\Users\OMEN\Documents\myengine\Website\Tests\Program.cs(97,33): warning EF1002: Method 'ExecuteSqlRawAsync' inserts interpolated strings directly into the SQL, without any protection against SQL injection. Consider using 'ExecuteSqlAsync' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\OMEN\Documents\myengine\Website\Tests\Website.Checks.csproj]
+PASS UTC01 empty build rejected
+PASS UTC02 fake zip rejected
+PASS UTC03 zip signature accepted and original name ignored
+PASS UTC04 fake image rejected
+PASS UTC05 png signature accepted
+PASS UTC06 traversal rejected
+PASS UTC07 oversized image rejected before reading
+PASS UTC08 oversized build rejected before reading
+PASS UTC09 SHA256 known vector
+PASS UTC10 token format and uniqueness
+PASS UTC11 device code lookup and single-use removal
+PASS UTC12 unknown device code rejected
+PASS DB01 SQLite persistence and UTC dates
+PASS DB02 unique slug enforced
+PASS DB03 schema upgrade adds missing tables to an older database
+PASS HTTP01 isolated server health
+PASS HTTP02 anonymous identity and invalid token rejected
+PASS HTTP03 development sign-in and profile identity
+PASS HTTP04 publish valid ZIP
+PASS HTTP05 browse search and tag filter
+PASS HTTP06 another user cannot edit game
+PASS HTTP07 cookie write without CSRF header rejected
+PASS HTTP08 metadata validation rejects blank title
+PASS HTTP09 version upload and duplicate rejection
+PASS HTTP10 streamed download and count
+PASS HTTP11 repeated like remains one
+PASS HTTP12 device approval bearer use and revocation
+PASS HTTP13 unknown API route is 404
+PASS HTTP14 GitHub challenge uses the current origin and PKCE
+PASS HTTP15 rating is one per user and can be changed
+PASS HTTP16 rating validation, self-rating and anonymous rejected
+PASS HTTP17 top-rated sort and rating removal
+PASS HTTP18 report validation and one open report per user
+PASS HTTP19 report queue is admin-only and resolvable
+PASS HTTP20 deleting a game removes its ratings and reports
+PASS OAUTH01 GitHub callback creates a publishing session
+PASS OAUTH02 GitHub session approves editor publishing
+PASS OAUTH03 cancellation preserves editor approval destination
+PASS OAUTH04 forged callback cannot sign in
+PASS OAUTH05 repeat GitHub sign-in reuses the creator account
+RESULT: 40 passed, 0 failed
+exit 0

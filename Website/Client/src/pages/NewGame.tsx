@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { formatBytes, upload } from '../api'
 import { useAuth } from '../auth'
 import { DropZone, Progress, TagInput, useTitle } from '../components/ui'
@@ -23,6 +23,9 @@ export function NewGame() {
   const [changelog, setChangelog] = useState('')
   const [progress, setProgress] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // Design review: the form felt long. Images are optional, so that step
+  // starts collapsed and only opens when the creator asks for it.
+  const [showImages, setShowImages] = useState(false)
 
   // Object URLs for previews; revoked when the files change so they don't leak.
   const coverUrl = useMemo(() => cover && URL.createObjectURL(cover), [cover])
@@ -72,26 +75,41 @@ export function NewGame() {
     <div className="wrap">
       <form className="form-page" onSubmit={submit}>
         <span className="label">New game</span>
-        <h1 style={{ marginTop: 12, marginBottom: 32 }}>Post a game.</h1>
+        <h1 style={{ marginTop: 12, marginBottom: 24 }}>Post a game.</h1>
+
+        <div className="checklist" role="note" aria-labelledby="need-title">
+          <h2 id="need-title" className="label">You only need two things</h2>
+          <ol>
+            <li><b>A title</b> for your game.</li>
+            <li><b>A .zip of the game.</b> In the MyEngine editor choose <span className="mono">File → Build Game…</span> and it makes this zip for you. No editor yet? <Link to="/get">Get MyEngine</Link>.</li>
+          </ol>
+          <p className="muted">Everything else (tagline, tags, pictures, release notes) is optional and can be added later from <i>Edit game</i>.</p>
+        </div>
 
         <section className="step">
           <div className="step-num">01<small>The basics</small></div>
           <div className="stack" style={{ gap: 20 }}>
             <label className="field"><span>Title *</span>
               <input className="input" value={title} maxLength={80} onChange={e => setTitle(e.target.value)} placeholder="Ember Run" required autoFocus /></label>
-            <label className="field"><span>Tagline</span>
+            <label className="field"><span>Tagline <em className="opt">optional</em></span>
               <input className="input" value={tagline} maxLength={140} onChange={e => setTagline(e.target.value)} placeholder="One line that sells it" />
               <small>{tagline.length}/140 · shown on the game's card</small></label>
-            <div className="field"><span>Tags</span><TagInput value={tags} onChange={setTags} /></div>
-            <label className="field"><span>Description</span>
+            <div className="field"><span>Tags <em className="opt">optional</em></span><TagInput value={tags} onChange={setTags} /></div>
+            <label className="field"><span>Description <em className="opt">optional</em></span>
               <textarea className="textarea" value={description} maxLength={20000} onChange={e => setDescription(e.target.value)}
                 placeholder={'What is it? How do you play?\n\nControls:\nA/D — move\nSpace — jump'} /></label>
           </div>
         </section>
 
         <section className="step">
-          <div className="step-num">02<small>Images</small></div>
-          <div className="stack" style={{ gap: 20 }}>
+          <div className="step-num">02<small>Images · optional</small></div>
+          {!showImages && !cover && shots.length === 0 ? (
+            <div className="stack" style={{ gap: 12, alignItems: 'flex-start' }}>
+              <p className="muted">Games with a cover image get more clicks, but you can skip this and add pictures later.</p>
+              <button type="button" className="btn" onClick={() => setShowImages(true)} aria-expanded={false} aria-controls="images-step">+ Add cover &amp; screenshots</button>
+            </div>
+          ) : (
+          <div className="stack" style={{ gap: 20 }} id="images-step">
             <div className="field"><span>Cover image</span>
               {cover ? (
                 <div className="shot" style={{ maxWidth: 420 }}>
@@ -116,10 +134,11 @@ export function NewGame() {
               {shots.length < MAX_SHOTS && <DropZone accept={IMAGE_TYPES} multiple title="Drop screenshots" hint="Select several at once" onFiles={addShots} />}
             </div>
           </div>
+          )}
         </section>
 
         <section className="step">
-          <div className="step-num">03<small>The build</small></div>
+          <div className="step-num">03<small>The game file</small></div>
           <div className="stack" style={{ gap: 20 }}>
             <div className="field"><span>Game build (.zip) *</span>
               {build ? (
@@ -127,7 +146,7 @@ export function NewGame() {
                   <span className="name">{build.name}</span><span className="label">{formatBytes(build.size)}</span>
                   <span className="spacer" /><button type="button" className="link-btn" onClick={() => setBuild(null)}>change</button>
                 </div>
-              ) : <DropZone accept=".zip,application/zip" title="Drop your game's .zip" hint="In the editor: File → Build Game… makes this zip for you · max 1 GB" onFiles={pickBuild} />}
+              ) : <DropZone accept=".zip,application/zip" title="Choose or drop your game's .zip" hint="Made by File → Build Game… in the editor · max 1 GB" onFiles={pickBuild} />}
             </div>
             <div className="row" style={{ alignItems: 'flex-start', gap: 20 }}>
               <label className="field" style={{ width: 160 }}><span>Version</span>

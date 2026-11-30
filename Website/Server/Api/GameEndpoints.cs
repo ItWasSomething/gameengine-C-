@@ -60,7 +60,9 @@ public static partial class GameEndpoints
         g.Likes.Count,
         g.DownloadCount,
         g.Versions.OrderByDescending(v => v.CreatedAt).Select(v => v.Version).FirstOrDefault(),
-        g.UpdatedAt));
+        g.UpdatedAt,
+        g.Ratings.Average(r => (double?)r.Stars),   // null (not 0) when nobody has rated yet
+        g.Ratings.Count));
 
     private static async Task<PagedGames> Browse(AppDb db, string? q, string? tag, string? sort, int page = 1, int pageSize = 24)
     {
@@ -86,6 +88,9 @@ public static partial class GameEndpoints
             "popular" => query.OrderByDescending(g => g.Likes.Count).ThenByDescending(g => g.DownloadCount),
             "downloads" => query.OrderByDescending(g => g.DownloadCount),
             "updated" => query.OrderByDescending(g => g.UpdatedAt),
+            // Unrated games sink to the bottom; ties go to the game more people rated.
+            "rated" => query.OrderByDescending(g => g.Ratings.Average(r => (double?)r.Stars) ?? 0)
+                            .ThenByDescending(g => g.Ratings.Count),
             _ => query.OrderByDescending(g => g.CreatedAt),
         };
 
@@ -105,6 +110,8 @@ public static partial class GameEndpoints
         int likes = await db.Likes.CountAsync(l => l.GameId == g.Id);
         bool liked = me != null && await db.Likes.AnyAsync(l => l.GameId == g.Id && l.UserId == me);
         int comments = await db.Comments.CountAsync(c => c.GameId == g.Id);
+        var rating = await CommunityEndpoints.Summary(db, g.Id, me);
+        bool reported = me != null && await db.Reports.AnyAsync(r => r.GameId == g.Id && r.ReporterId == me && r.ResolvedAt == null);
 
         return Results.Ok(new GameDetail(
             g.Slug, g.Title, g.Tagline, g.Description, Map.Media(g.CoverPath), Map.Summary(g.Owner),
@@ -112,7 +119,7 @@ public static partial class GameEndpoints
             g.Screenshots.OrderBy(s => s.Order).Select(s => new ScreenshotDto(s.Id, Map.Media(s.Path)!)).ToArray(),
             g.Versions.OrderByDescending(v => v.CreatedAt)
                 .Select(v => new VersionDto(v.Id, v.Version, v.Changelog, v.SizeBytes, v.Downloads, v.CreatedAt)).ToArray(),
-            g.CreatedAt, g.UpdatedAt));
+            g.CreatedAt, g.UpdatedAt, rating.Rating, rating.RatingCount, rating.MyRating, reported));
     }
 
     // ---- Create / edit ------------------------------------------------------------------

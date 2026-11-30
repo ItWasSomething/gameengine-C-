@@ -1,0 +1,11 @@
+Schema upgrade check, 2026-11-30T12:25:34Z
+Database: site.db created by the pre-refinement server (no Ratings/Reports tables), reopened by the refined server.
+
+1) Browse still works and cards now carry rating fields:
+total 5 | first card keys include rating: True | ratingCount 0
+
+2) Rating a game that existed before the upgrade:
+{"rating":4,"ratingCount":1,"myRating":4}
+
+3) Reporting a game that existed before the upgrade (HTTP status):
+200

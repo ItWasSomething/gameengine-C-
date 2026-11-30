@@ -46,6 +46,11 @@ public sealed class TransformGizmo
     public bool IsDragging => _dragAxis >= 0;
     public bool IsHovering => _hoverAxis >= 0;
 
+    // While dragging: how far you've moved/rotated/scaled, e.g. "Y +1.25 m",
+    // for the Scene view to show next to the cursor.
+    public string? DragReadout { get; private set; }
+    private static readonly string[] AxisNames = { "X", "Y", "Z" };
+
     private static Color ToColor(Vector4 v) => new(v.X, v.Y, v.Z, v.W);
 
     private static float HandleLength(Transform node, CameraView view) =>
@@ -73,6 +78,7 @@ public sealed class TransformGizmo
         if (!mouseDown)
         {
             _dragAxis = -1;
+            DragReadout = null;
             return true;
         }
 
@@ -136,6 +142,7 @@ public sealed class TransformGizmo
                 var target = _dragStartPosition + _dragAxisWorld * delta;
                 if (Snap) target = SnapAxis(target, _dragAxis, 0.25f);
                 node.position = target;
+                DragReadout = $"{AxisNames[_dragAxis]} {Vector3.Dot(target - _dragStartPosition, _dragAxisWorld):+0.00;-0.00;0.00} m";
                 break;
             }
             case GizmoMode.Rotate:
@@ -147,6 +154,7 @@ public sealed class TransformGizmo
                 if (Snap) angle = MathF.Round(angle / (MathF.PI / 12)) * (MathF.PI / 12);   // 15° steps
                 var global = Quaternion.Concatenate(_dragStartRotation, Quaternion.CreateFromAxisAngle(_dragAxisWorld, angle));
                 node.rotation = global;
+                DragReadout = $"{AxisNames[_dragAxis]} {angle * 180f / MathF.PI:+0.0;-0.0;0.0}°";
                 break;
             }
             case GizmoMode.Scale:
@@ -158,6 +166,7 @@ public sealed class TransformGizmo
                 float value = Component(s, _dragAxis) * factor;
                 if (Snap) value = MathF.Max(0.1f, MathF.Round(value * 10) / 10);
                 node.localScale = WithComponent(s, _dragAxis, value);
+                DragReadout = $"{AxisNames[_dragAxis]} ×{value / MathF.Max(Component(s, _dragAxis), 1e-4f):0.00}";
                 break;
             }
         }

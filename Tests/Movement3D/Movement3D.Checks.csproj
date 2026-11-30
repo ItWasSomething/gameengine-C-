@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Engine/Engine.csproj" Condition="'$(EngineAssemblyPath)' == ''" />
+    <Compile Include="../../SampleProject/Assets/Scripts/PlayerMovement3D.cs" Link="PlayerMovement3D.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(EngineAssemblyPath)' != ''">
+    <Reference Include="Engine"><HintPath>$(EngineAssemblyPath)</HintPath></Reference>
+    <PackageReference Include="Silk.NET.Input" Version="2.23.0" />
+    <PackageReference Include="Silk.NET.Maths" Version="2.23.0" />
+  </ItemGroup>
+</Project>

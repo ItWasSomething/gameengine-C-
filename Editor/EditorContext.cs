@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Text.Json.Nodes;
 using Engine;
+using Editor.Rewind;
 using Engine.Core;
 using Debug = Engine.Core.Debug;
 
@@ -412,10 +413,12 @@ public sealed class EditorContext
             ScenePath = path;
             IsDirty = false;
             Log.Info($"Saved {AssetDatabase.ToAssetPath(path)}");
+            Toasts.Show($"Saved {Path.GetFileName(path)}", ToastKind.Success);
         }
         catch (Exception e)
         {
             Log.Error($"Couldn't save {path}: {e.Message}");
+            Toasts.Show($"Couldn't save: {e.Message}", ToastKind.Error, 5);
         }
     }
 
@@ -437,13 +440,28 @@ public sealed class EditorContext
 
     public void Play()
     {
-        if (State == PlayState.Paused) { State = PlayState.Playing; Scene.isPaused = false; return; }
+        if (State == PlayState.Paused)
+        {
+            // Resuming from a rewound frame branches the timeline: what used
+            // to come next is thrown away and the game plays on from here.
+            if (Rewind.IsBehindLive)
+            {
+                Rewind.DiscardFuture();
+                Toasts.Show($"Resumed from {Time.unscaledTime:0.00} s — a new future starts here");
+            }
+            State = PlayState.Playing;
+            Scene.isPaused = false;
+            return;
+        }
         if (IsPlaying) return;
         if (PlayBlocker?.Invoke() is { } reason)
         {
             Log.Error(reason);
+            Toasts.Show("Can't play: fix the script errors first", ToastKind.Error);
             return;
         }
+        Rewind.Clear();
+        StateFields.ClearCache();
 
         _playSnapshot = SceneSerializer.SceneToJson(Scene);
         _selectedBeforePlay = Selected?.instanceId;
@@ -465,16 +483,80 @@ public sealed class EditorContext
         Scene.isPaused = true;
     }
 
-    // Advances a paused game by exactly one fixed step.
+    // Advances a paused game by one frame, one fixed step long: FixedUpdate
+    // once, then Update, coroutines and LateUpdate (it used to run only
+    // FixedUpdate, so Update-driven scripts didn't move when stepped). If
+    // you've rewound, it replays the next recorded frame instead.
     public void StepFrame()
     {
         if (State != PlayState.Paused) return;
-        Scene.StepFixed();
+        if (Rewind.IsBehindLive) { ShowRecordedFrame(Rewind.Cursor + 1); return; }
+        Scene.isPaused = false;
+        Scene.Tick(Time.fixedDeltaTime);
+        Scene.isPaused = true;
+        Rewind.Record(Scene);
+    }
+
+    // ---- Time rewind (see Rewind/RewindRecorder.cs) ----------------------------------------
+
+    public RewindRecorder Rewind { get; } = new();
+
+    // True while the "hold to rewind" control is held: the game is running
+    // backwards through its recording and doesn't tick.
+    public bool IsRewindingLive { get; private set; }
+
+    // Called by EditorApp after every frame, once the game has ticked.
+    public void RecordFrame()
+    {
+        if (State == PlayState.Playing && !IsRewindingLive) Rewind.Record(Scene);
+    }
+
+    public void StepBack()
+    {
+        if (State == PlayState.Paused && Rewind.Cursor > 0) ShowRecordedFrame(Rewind.Cursor - 1);
+    }
+
+    // Puts recorded frame `index` on screen. Pauses first — you can't watch
+    // the past and run the game at the same time.
+    public void ShowRecordedFrame(int index)
+    {
+        if (!IsPlaying || Rewind.Count == 0) return;
+        if (State == PlayState.Playing && !IsRewindingLive) Pause();
+        var scene = Rewind.Show(Scene, index);
+        if (scene != Scene)
+        {
+            // Objects were created/destroyed since that frame, so it came back
+            // as a rebuilt scene. Keep the same thing selected.
+            var selectedId = Selected?.instanceId;
+            SetScene(scene);
+            Selected = selectedId is { } id ? scene.FindById(id) as GameObject : null;
+        }
+        Scene.isPaused = State == PlayState.Paused || IsRewindingLive;
+    }
+
+    // Braid-style: while held, play the recording backwards at real speed.
+    public void RewindLive(float realDelta)
+    {
+        if (!IsPlaying || Rewind.Count < 2) return;
+        IsRewindingLive = true;
+        var current = Rewind.Frames[Math.Max(Rewind.Cursor, 0)];
+        ShowRecordedFrame(Rewind.IndexAtTime(current.UnscaledTime - realDelta));
+    }
+
+    // Letting go: the game carries on from wherever the rewind stopped.
+    public void EndRewindLive()
+    {
+        if (!IsRewindingLive) return;
+        IsRewindingLive = false;
+        Rewind.DiscardFuture();
+        Scene.isPaused = State == PlayState.Paused;
     }
 
     public void Stop()
     {
         if (!IsPlaying || _playSnapshot == null) return;
+        IsRewindingLive = false;
+        Rewind.Clear();
         State = PlayState.Editing;
         ReloadFromJson(_playSnapshot, _selectedBeforePlay);
         _playSnapshot = null;
@@ -488,6 +570,7 @@ public sealed class EditorContext
         try
         {
             var scene = SceneSerializer.LoadScene(AssetDatabase.ToAbsolutePath(assetPath));
+            Rewind.Clear();   // the recording belongs to the old scene
             SetScene(scene);
             scene.Play();
         }

@@ -27,6 +27,22 @@ public sealed class EditorCamera
     private Vector3? _focusTarget;
     private float _focusTargetDistance;
 
+    // Flying has momentum: WASD sets a *desired* velocity and the camera's
+    // real velocity eases toward it, so it glides up to speed and coasts to
+    // a stop instead of starting and stopping dead.
+    private Vector3 _velocity;
+    private Vector3 _desiredVelocity;
+    private const float FlyResponse = 10f;   // higher = snappier
+
+    // Wheel zoom eases too: each notch moves the target distance, the
+    // camera follows over ~0.15 s around a fixed point.
+    private float? _zoomTargetDistance;
+    private Vector3 _zoomFocus;
+    private const float ZoomResponse = 16f;
+
+    // Set whenever the fly speed changes, so the Scene view can flash it.
+    public double FlySpeedChangedAt { get; private set; } = double.NegativeInfinity;
+
     public Quaternion Rotation => Transform.FromEulerDegrees(new Vector3(Pitch, Yaw, 0));
     public Vector3 Forward => Vector3.Transform(Vector3.UnitZ, Rotation);
     public Vector3 Right => Vector3.Transform(Vector3.UnitX, Rotation);
@@ -62,15 +78,18 @@ public sealed class EditorCamera
         Yaw += mouseDelta.X * degreesPerPixel;
         Pitch = Math.Clamp(Pitch + mouseDelta.Y * degreesPerPixel, -89f, 89f);
         _focusTarget = null;
+        _zoomTargetDistance = null;
     }
 
-    // input: x = right, y = up, z = forward.
-    public void Fly(Vector3 input, bool fast, float dt)
+    // input: x = right, y = up, z = forward. Call every frame the fly keys
+    // are live; Update does the actual moving.
+    public void Fly(Vector3 input, bool fast)
     {
         if (input == Vector3.Zero) return;
         var move = Right * input.X + Vector3.UnitY * input.Y + Forward * input.Z;
-        Position += Vector3.Normalize(move) * FlySpeed * (fast ? 3f : 1f) * dt;
+        _desiredVelocity = Vector3.Normalize(move) * FlySpeed * (fast ? 3f : 1f);
         _focusTarget = null;
+        _zoomTargetDistance = null;
     }
 
     // Rotates around the focus point instead of around the camera itself.
@@ -87,29 +106,51 @@ public sealed class EditorCamera
         float scale = FocusDistance * 0.0015f;
         Position += (-Right * mouseDelta.X + Up * mouseDelta.Y) * scale;
         _focusTarget = null;
+        _zoomTargetDistance = null;
     }
 
     public void Zoom(float wheel)
     {
-        var focus = FocusPoint;
-        FocusDistance = Math.Clamp(FocusDistance * MathF.Pow(0.88f, wheel), 0.3f, 1000f);
-        Position = focus - Forward * FocusDistance;
+        if (_zoomTargetDistance == null) _zoomFocus = FocusPoint;
+        float from = _zoomTargetDistance ?? FocusDistance;
+        _zoomTargetDistance = Math.Clamp(from * MathF.Pow(0.85f, wheel), 0.3f, 1000f);
         _focusTarget = null;
     }
 
-    public void AdjustFlySpeed(float wheel) =>
+    public void AdjustFlySpeed(float wheel)
+    {
         FlySpeed = Math.Clamp(FlySpeed * MathF.Pow(1.2f, wheel), 0.5f, 200f);
+        FlySpeedChangedAt = ImGuiNET.ImGui.GetTime();
+    }
 
     public void FocusOn(Vector3 point, float radius)
     {
         _focusTarget = point;
         _focusTargetDistance = MathF.Max(radius * 2.5f, 1.5f);
+        _zoomTargetDistance = null;
+        _velocity = Vector3.Zero;
     }
 
-    // Eases toward the focus target: covers the same fraction of the
-    // remaining distance each second — a quick but soft swoop.
+    // All the smoothing happens here, once per frame. Each one uses
+    // 1 - e^(-k·dt): "cover the same fraction of the remaining gap per
+    // second", which looks identical at 30 or 240 fps (a plain
+    // `lerp(a, b, 0.1)` per frame would be twice as fast at twice the fps).
     public void Update(float dt)
     {
+        // Fly momentum. The desired velocity resets each frame, so letting go
+        // of the keys (or the mouse button) makes the camera coast to a stop.
+        _velocity = Vector3.Lerp(_velocity, _desiredVelocity, 1f - MathF.Exp(-FlyResponse * dt));
+        _desiredVelocity = Vector3.Zero;
+        if (_velocity.LengthSquared() > 1e-6f) Position += _velocity * dt;
+        else _velocity = Vector3.Zero;
+
+        if (_zoomTargetDistance is { } zoomTo)
+        {
+            FocusDistance += (zoomTo - FocusDistance) * (1f - MathF.Exp(-ZoomResponse * dt));
+            Position = _zoomFocus - Forward * FocusDistance;
+            if (MathF.Abs(zoomTo - FocusDistance) < zoomTo * 0.001f) _zoomTargetDistance = null;
+        }
+
         if (_focusTarget is not { } target) return;
         float t = 1f - MathF.Exp(-12f * dt);
         FocusDistance += (_focusTargetDistance - FocusDistance) * t;

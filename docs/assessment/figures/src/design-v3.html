@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MyEngine Games — design v3 figures</title>
+<!-- Source for the v3 design figures (ERD + wireframes). Rendered to PNG by
+     ../../render-design-figures.mjs; every element with data-figure becomes one image. -->
+<style>
+  :root { --ink: #0a0a0a; --muted: #4d4d4d; --soft: #f1f1f1; --mid: #d6d6d6; --accent: #6d28d9; --note: #b45309; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px; background: #fff; font: 15px/1.4 'Segoe UI', Arial, sans-serif; color: var(--ink); }
+  figure { margin: 0 0 60px; background: #fff; padding: 28px; border: 1px solid #ddd; display: inline-block; }
+  figure > h2 { margin: 0 0 6px; font-size: 26px; }
+  figure > p.sub { margin: 0 0 20px; color: var(--muted); }
+  .legend { display: flex; gap: 22px; margin-top: 18px; color: var(--muted); font-size: 14px; flex-wrap: wrap; }
+  .legend span::before { content: ''; display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; border: 2px solid var(--ink); }
+  .legend .new::before { border-color: var(--accent); background: #efe7fb; }
+  .legend .ann::before { border-radius: 50%; background: var(--note); border-color: var(--note); }
+
+  /* ---- ERD ---- */
+  .erd { position: relative; width: 1600px; height: 1080px; }
+  .erd svg { position: absolute; inset: 0; }
+  .ent { position: absolute; border: 2px solid var(--ink); background: #fff; }
+  .ent h3 { margin: 0; padding: 8px 12px; background: var(--ink); color: #fff; font: 700 16px/1.2 Consolas, monospace; letter-spacing: 0.04em; }
+  .ent.new { border-color: var(--accent); }
+  .ent.new h3 { background: var(--accent); }
+  .ent.new h3::after { content: 'NEW IN v3'; float: right; font-size: 11px; padding-top: 3px; }
+  .ent ul { list-style: none; margin: 0; padding: 8px 12px; font: 13.5px/1.55 Consolas, monospace; }
+  .ent li b { display: inline-block; min-width: 34px; color: var(--accent); }
+  .rel { font: 700 13px Consolas, monospace; fill: var(--ink); }
+  .rel-name { font: italic 13px 'Segoe UI', Arial; fill: var(--muted); }
+
+  /* ---- Wireframes ---- */
+  .frames { display: flex; gap: 40px; align-items: flex-start; }
+  .frame { border: 2px solid var(--ink); background: #fff; position: relative; }
+  .frame.desktop { width: 900px; }
+  .frame.mobile { width: 300px; }
+  .frame-label { font: 700 12px Consolas, monospace; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+  .bar { height: 44px; border-bottom: 2px solid var(--ink); display: flex; align-items: center; gap: 14px; padding: 0 14px; font: 700 12px Consolas, monospace; }
+  .bar .logo { width: 18px; height: 18px; border: 5px solid var(--ink); }
+  .bar .sp { flex: 1; }
+  .pad { padding: 16px; }
+  .blk { background: var(--soft); border: 1px dashed #9a9a9a; display: grid; place-items: center; color: #6b6b6b; font: 12px Consolas, monospace; text-align: center; }
+  .txt { height: 10px; background: var(--mid); margin: 7px 0; }
+  .txt.h { height: 22px; background: var(--ink); width: 70%; }
+  .txt.s { width: 55%; }
+  .btn { border: 2px solid var(--ink); display: inline-grid; place-items: center; height: 34px; padding: 0 14px; font: 700 11px Consolas, monospace; text-transform: uppercase; }
+  .btn.acc { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.dark { background: var(--ink); color: #fff; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .card { border: 2px solid var(--ink); }
+  .card .blk { height: 90px; border: 0; border-bottom: 2px solid var(--ink); }
+  .card .foot { display: flex; justify-content: space-between; padding: 6px 10px; border-top: 1px solid #b5b5b5; font: 11px Consolas, monospace; }
+  .card .foot b { color: var(--accent); }
+  .chip { border: 1px solid var(--ink); padding: 3px 8px; font: 11px Consolas, monospace; }
+  .chip.on, .tab.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .tabs { display: flex; border: 2px solid var(--ink); }
+  .tab { padding: 6px 10px; font: 700 10px Consolas, monospace; border-right: 2px solid var(--ink); }
+  .tab:last-child { border-right: 0; }
+  .how { background: var(--soft); border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); padding: 14px 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; font-size: 12px; }
+  .how b { color: var(--accent); font-size: 18px; margin-right: 6px; }
+  .box { border: 2px solid var(--ink); padding: 12px; }
+  .box.acc { border-color: var(--accent); }
+  .pill { display: inline-block; font: 700 10px Consolas, monospace; padding: 2px 5px; margin-left: 6px; border: 1px solid var(--ink); }
+  .pill.acc { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .stars { color: var(--accent); letter-spacing: 2px; font-size: 18px; }
+  .stars i { color: #c9c9c9; font-style: normal; }
+  .step { display: grid; grid-template-columns: 70px 1fr; gap: 12px; border-top: 2px solid var(--ink); padding: 12px 0; }
+  .step > b { font: 800 26px 'Segoe UI', Arial; }
+  .field { height: 30px; border: 2px solid var(--ink); margin: 4px 0 10px; }
+  .lbl { font: 700 10px Consolas, monospace; text-transform: uppercase; letter-spacing: 0.08em; }
+  .lbl em { font-style: normal; font-weight: 400; text-transform: none; color: var(--muted); margin-left: 4px; }
+  .drop { border: 2px dashed var(--ink); height: 60px; display: grid; place-items: center; font-size: 12px; }
+  .ann { position: absolute; width: 26px; height: 26px; border-radius: 50%; background: var(--note); color: #fff; font: 700 12px/26px 'Segoe UI', Arial; text-align: center; box-shadow: 0 0 0 3px #fff; }
+  .notes { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 30px; font-size: 13.5px; max-width: 1240px; }
+  .notes p { margin: 0; }
+  .notes b.n { display: inline-block; width: 22px; height: 22px; border-radius: 50%; background: var(--note); color: #fff; text-align: center; font-size: 12px; line-height: 22px; margin-right: 6px; }
+  .tap { outline: 2px dotted var(--note); outline-offset: 2px; }
+</style>
+</head>
+<body>
+
+<!-- =========================================================== ERD v3 -->
+<figure data-figure="erd-v3">
+  <h2>Entity relationship diagram, version 3</h2>
+  <p class="sub">SQLite via EF Core. PK = primary key, FK = foreign key, UQ = unique. Rating and Report were added after design review (F07, F08).</p>
+  <div class="erd" id="erd">
+    <svg id="erd-lines" width="1600" height="1080"></svg>
+    <div class="ent" id="API_TOKEN" style="left:40px;top:40px;width:400px"><h3>API_TOKEN</h3><ul><li><b>PK</b>Id</li><li><b>FK</b>UserId → USER</li><li><b>UQ</b>TokenHash (SHA-256)</li><li>Name, CreatedAt, LastUsedAt</li></ul></div>
+    <div class="ent" id="COMMENT" style="left:40px;top:420px;width:400px"><h3>COMMENT</h3><ul><li><b>PK</b>Id</li><li><b>FK</b>GameId → GAME</li><li><b>FK</b>UserId → USER</li><li>Body (1–2000), CreatedAt</li></ul></div>
+    <div class="ent new" id="REPORT" style="left:40px;top:780px;width:400px"><h3>REPORT</h3><ul><li><b>PK</b>Id</li><li><b>FK</b>GameId → GAME (cascade)</li><li><b>FK</b>ReporterId → USER</li><li><b>UQ</b>(GameId, ReporterId)</li><li>Reason ∈ {broken, malware,</li><li>&nbsp;&nbsp;inappropriate, stolen, other}</li><li>Details (≤1000), CreatedAt, ResolvedAt?</li></ul></div>
+    <div class="ent" id="USER" style="left:600px;top:40px;width:400px"><h3>USER</h3><ul><li><b>PK</b>Id</li><li><b>UQ</b>Username</li><li><b>UQ</b>GitHubId (nullable)</li><li>DisplayName (≤50), Bio (≤500)</li><li>AvatarUrl, CreatedAt</li></ul></div>
+    <div class="ent" id="GAME" style="left:600px;top:420px;width:400px"><h3>GAME</h3><ul><li><b>PK</b>Id</li><li><b>FK</b>OwnerId → USER</li><li><b>UQ</b>Slug</li><li>Title (1–80), Tagline (≤140)</li><li>Description (≤20000), CoverPath?</li><li>DownloadCount, CreatedAt, UpdatedAt</li></ul></div>
+    <div class="ent" id="GAME_VERSION" style="left:600px;top:820px;width:400px"><h3>GAME_VERSION</h3><ul><li><b>PK</b>Id</li><li><b>FK</b>GameId → GAME</li><li>Version (≤32), Changelog</li><li>FilePath, SizeBytes (≤1 GiB), Downloads</li></ul></div>
+    <div class="ent" id="LIKE" style="left:1160px;top:300px;width:400px"><h3>LIKE</h3><ul><li><b>PK</b>(UserId, GameId)</li><li>CreatedAt</li></ul></div>
+    <div class="ent new" id="RATING" style="left:1160px;top:20px;width:400px"><h3>RATING</h3><ul><li><b>PK</b>(UserId, GameId)</li><li><b>FK</b>GameId → GAME (cascade)</li><li><b>FK</b>UserId → USER (cascade)</li><li>Stars CHECK 1–5</li><li>CreatedAt, UpdatedAt</li></ul></div>
+    <div class="ent" id="SCREENSHOT" style="left:1160px;top:560px;width:400px"><h3>SCREENSHOT</h3><ul><li><b>PK</b>Id</li><li>GameId, Path, Order (≤8 per game)</li></ul></div>
+    <div class="ent" id="GAME_TAG" style="left:1160px;top:790px;width:400px"><h3>GAME_TAG</h3><ul><li><b>PK</b>(GameId, Name)</li><li>Name: lower-case, ≤24, ≤6 per game</li></ul></div>
+  </div>
+  <div class="legend"><span>existing table</span><span class="new">added in v3</span><span style="--x:0">Line ends: 1 = one, N = many</span></div>
+</figure>
+
+<!-- =========================================================== Wireframes: home -->
+<figure data-figure="wireframe-home-v3">
+  <h2>Wireframe v3: Browse (home)</h2>
+  <p class="sub">Low-fidelity layout after design review. Orange numbers point to the feedback item each change answers.</p>
+  <div class="frames">
+    <div>
+      <p class="frame-label">Desktop · 1440 px</p>
+      <div class="frame desktop">
+        <div class="bar"><span class="logo"></span>MYENGINE /games <span class="btn dark" style="height:26px">Browse</span> POST A GAME<span class="sp"></span><span class="btn dark" style="height:26px">Sign in</span></div>
+        <div class="pad row" style="align-items:stretch;gap:24px">
+          <div style="flex:1.2"><div class="txt h"></div><div class="txt h" style="width:45%"></div><div class="txt"></div><div class="txt s"></div><div class="row" style="margin-top:12px"><div class="field" style="flex:1;margin:0"></div><span class="btn dark">Search</span></div></div>
+          <div class="blk" style="flex:1;height:150px">CRT panel (decorative,<br>pause button, reduced-motion still)</div>
+        </div>
+        <div class="how" style="position:relative">
+          <div><b>01</b><strong>Find a game</strong><br>Search or tap a tag</div>
+          <div><b>02</b><strong>Download &amp; play</strong><br>Unzip, run the .exe</div>
+          <div><b>03</b><strong>Share your own</strong><br>Title + .zip is enough</div>
+          <span class="ann" style="left:-13px;top:14px">2</span>
+        </div>
+        <div class="pad" style="position:relative">
+          <div class="row"><div class="tabs"><span class="tab on">Newest</span><span class="tab">Popular</span><span class="tab">Top rated</span><span class="tab">Most downloaded</span><span class="tab">Updated</span></div><span class="sp" style="flex:1"></span><span class="lbl">5 games</span></div>
+          <div class="row" style="margin:10px 0 16px"><span class="chip on">platformer 2</span><span class="chip">puzzle 1</span><span class="chip">fps 1</span><span class="chip">retro 1</span></div>
+          <div class="grid3">
+            <div class="card"><div class="blk">cover 16:9</div><div class="pad" style="padding:12px"><div class="txt h" style="height:14px"></div><div class="txt"></div></div><div class="foot"><span>author</span><span><b>★ 4.5</b> ♥ 3 ↓ 12</span></div></div>
+            <div class="card"><div class="blk">cover 16:9</div><div class="pad" style="padding:12px"><div class="txt h" style="height:14px"></div><div class="txt"></div></div><div class="foot"><span>author</span><span><b>★ 3.0</b> ♥ 1 ↓ 4</span></div></div>
+            <div class="card"><div class="blk">cover 16:9</div><div class="pad" style="padding:12px"><div class="txt h" style="height:14px"></div><div class="txt"></div></div><div class="foot"><span>author</span><span>♥ 0 ↓ 0</span></div></div>
+          </div>
+          <span class="ann" style="left:-14px;top:8px">4</span>
+          <span class="ann" style="left:310px;top:98px">3</span>
+          <span class="ann" style="left:262px;top:262px">7</span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="frame-label">Phone · 390 px</p>
+      <div class="frame mobile">
+        <div class="bar"><span class="logo"></span><span class="btn dark" style="height:26px">Browse</span><span class="sp"></span><span class="btn dark" style="height:26px">Sign in</span></div>
+        <div class="pad"><div class="txt h"></div><div class="txt"></div><div class="row"><div class="field" style="flex:1;margin:6px 0"></div><span class="btn dark">Go</span></div><div class="blk" style="height:90px;margin-top:8px">CRT panel</div></div>
+        <div class="how" style="grid-template-columns:1fr;gap:6px"><div><b>01</b>Find</div><div><b>02</b>Download &amp; play</div><div><b>03</b>Share yours</div></div>
+        <div class="pad" style="position:relative">
+          <div class="row" style="gap:6px"><span class="chip on tap" style="padding:12px 10px">platformer</span><span class="chip tap" style="padding:12px 10px">puzzle</span></div>
+          <div class="card" style="margin-top:12px"><div class="blk">cover</div><div class="pad" style="padding:10px"><div class="txt h" style="height:14px"></div><div class="txt"></div></div><div class="foot"><span>author</span><span><b>★ 4.5</b> ↓ 12</span></div></div>
+          <span class="ann" style="right:6px;top:10px">12</span>
+        </div>
+      </div>
+      <p class="hint" style="font-size:12px;color:#4d4d4d;max-width:300px">Dotted outline = touch target at least 44 × 44 px; body text 16 px.</p>
+    </div>
+  </div>
+  <div class="notes">
+    <p><b class="n">2</b>F02 "home page too empty": a three-step "How it works" strip under the hero.</p>
+    <p><b class="n">3</b>F03 "cards too cramped": 36–40 px gaps, 20 px card padding.</p>
+    <p><b class="n">4</b>F04 "too monochrome": one violet accent for selected filters and ratings only.</p>
+    <p><b class="n">7</b>F07 ratings: average stars on every card plus a "Top rated" sort.</p>
+    <p><b class="n">12</b>F12 phone: tags and tabs become 44 px tall; text 16 px.</p>
+  </div>
+</figure>
+
+<!-- =========================================================== Wireframes: game page -->
+<figure data-figure="wireframe-game-v3">
+  <h2>Wireframe v3: Game page</h2>
+  <p class="sub">The download decision, rating and reporting. Phone layout stacks media → download box → details.</p>
+  <div class="frames">
+    <div>
+      <p class="frame-label">Desktop · 1440 px</p>
+      <div class="frame desktop">
+        <div class="bar"><span class="logo"></span>MYENGINE /games<span class="sp"></span>avatar ▾</div>
+        <div class="pad" style="border-bottom:2px solid var(--ink)"><div class="row"><span class="chip">platformer</span><span class="chip">pixel-art</span></div><div class="txt h" style="margin-top:10px;width:40%"></div><div class="txt s"></div></div>
+        <div class="pad row" style="align-items:flex-start;gap:22px;position:relative">
+          <div style="flex:1">
+            <div class="blk" style="height:220px">screenshot viewer (click to enlarge)</div>
+            <div class="row" style="margin-top:4px"><div class="blk" style="width:70px;height:40px">1</div><div class="blk" style="width:70px;height:40px">2</div><div class="blk" style="width:70px;height:40px">3</div></div>
+            <p class="lbl" style="margin-top:16px;border-bottom:2px solid var(--ink);padding-bottom:6px">About this game</p><div class="txt"></div><div class="txt s"></div>
+            <p class="lbl" style="margin-top:16px;border-bottom:2px solid var(--ink);padding-bottom:6px">Ratings</p>
+            <div class="row"><span class="stars">★★★★<i>★</i></span><strong>4.3</strong><span class="lbl">(12)</span><span style="flex:1"></span><span class="lbl">Rate it</span><span class="stars"><i>★★★★★</i></span></div>
+            <p class="lbl" style="margin-top:16px;border-bottom:2px solid var(--ink);padding-bottom:6px">Comments (3)</p><div class="field" style="height:44px"></div>
+            <p style="font-size:12px;text-decoration:underline;margin-top:14px">Report this game</p>
+          </div>
+          <div style="width:260px">
+            <div class="box" style="box-shadow:5px 5px 0 var(--ink)">
+              <div class="lbl">Windows · .zip · 48 MB</div>
+              <div class="btn acc" style="width:100%;height:46px;margin:8px 0">↓ Download v1.1</div>
+              <div style="font-size:11.5px;color:var(--muted)">This is always the <b>newest version</b>.</div>
+              <div class="btn" style="width:100%;margin-top:8px">♡ Like</div>
+              <div class="row" style="margin-top:8px;font-size:11px"><span>Downloads 12</span><span>Likes 3</span><span>Version 1.1</span><span>Rating ★4.3</span></div>
+            </div>
+            <div class="box" style="margin-top:14px">
+              <div class="lbl">All versions</div>
+              <div style="font-size:11px;color:var(--muted);margin:4px 0 8px">Older versions are kept in case an update breaks something.</div>
+              <div class="row" style="justify-content:space-between"><span><b>v1.1</b><span class="pill acc">Newest</span></span><span class="btn" style="height:28px">↓ 48 MB</span></div>
+              <div class="row" style="justify-content:space-between;margin-top:8px"><span><b>v1.0</b><span class="pill">Older</span></span><span class="btn" style="height:28px">↓ 46 MB</span></div>
+            </div>
+            <div style="font-size:11px;color:var(--muted);margin-top:8px">How to play: unzip, double-click the .exe.</div>
+          </div>
+          <span class="ann" style="right:-6px;top:52px">11</span>
+          <span class="ann" style="right:-6px;top:262px">11</span>
+          <span class="ann" style="left:-14px;top:388px">7</span>
+          <span class="ann" style="left:-14px;top:518px">8</span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="frame-label">Report form (opens in place)</p>
+      <div class="frame mobile" style="width:340px">
+        <div class="pad">
+          <strong>Report this game</strong>
+          <p style="font-size:12px;color:var(--muted);margin:6px 0 10px">Goes to site admins only. The creator won't see who reported it.</p>
+          <div style="font-size:12.5px;line-height:2.4">◉ It doesn't start or is broken<br>○ It looks unsafe (malware warning)<br>○ Inappropriate content<br>○ Someone else's game<br>○ Something else (explain)</div>
+          <div class="lbl" style="margin-top:8px">Details <em>(optional; required for "something else")</em></div>
+          <div class="field" style="height:50px"></div>
+          <div class="row" style="justify-content:space-between"><span class="btn" style="border-color:transparent">Cancel</span><span class="btn dark">Send report</span></div>
+        </div>
+      </div>
+      <p style="font-size:12px;color:#4d4d4d;max-width:340px">Admins (config <code>Site:Admins</code>) review reports at /admin/reports and mark them resolved. One open report per person per game.</p>
+    </div>
+  </div>
+  <div class="notes">
+    <p><b class="n">11</b>F11 "which version do I download?": accent button says it's the newest; versions labelled Newest/Older with real buttons.</p>
+    <p><b class="n">7</b>F07 ratings: average plus your own 1–5 rating (radio group, keyboard-operable). You can't rate your own game.</p>
+    <p><b class="n">8</b>F08 report a game: reason plus details; you can't report your own game.</p>
+    <p><b class="n">4</b>Accent reserved for the main action (Download) so it stands out from Like.</p>
+  </div>
+</figure>
+
+<!-- =========================================================== Wireframes: publish -->
+<figure data-figure="wireframe-publish-v3">
+  <h2>Wireframe v3: Post a game</h2>
+  <p class="sub">Shorter first impression: the two required items are named up front; images collapse into one optional button.</p>
+  <div class="frames">
+    <div>
+      <p class="frame-label">Desktop · 1440 px</p>
+      <div class="frame desktop" style="width:760px">
+        <div class="bar"><span class="logo"></span>MYENGINE /games<span class="sp"></span>avatar ▾</div>
+        <div class="pad" style="position:relative">
+          <div class="txt h" style="width:35%"></div>
+          <div class="box acc" style="margin:12px 0 16px">
+            <div class="lbl" style="color:var(--accent)">You only need two things</div>
+            <div style="font-size:13px;margin-top:6px">1. <b>A title</b> &nbsp; 2. <b>A .zip of the game</b> (editor: File → Build Game…)</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px">Everything else is optional and can be added later.</div>
+          </div>
+          <div class="step"><b>01</b><div><div class="lbl">Title *</div><div class="field"></div><div class="lbl">Tagline <em>optional</em></div><div class="field"></div><div class="lbl">Tags <em>optional</em></div><div class="field"></div><div class="lbl">Description <em>optional</em></div><div class="field" style="height:50px"></div></div></div>
+          <div class="step"><b>02</b><div><div style="font-size:12px;color:var(--muted)">Games with a cover image get more clicks, but you can skip this.</div><span class="btn" style="margin-top:6px">+ Add cover &amp; screenshots</span></div></div>
+          <div class="step"><b>03</b><div><div class="lbl">Game build (.zip) *</div><div class="drop">Choose or drop your game's .zip · made by File → Build Game…</div><div class="row" style="margin-top:8px"><div style="width:110px"><div class="lbl">Version</div><div class="field"></div></div><div style="flex:1"><div class="lbl">Release notes</div><div class="field"></div></div></div></div></div>
+          <div class="row" style="justify-content:flex-end;border-top:2px solid var(--ink);padding-top:10px"><span style="font-size:12px;color:var(--muted)">Add a title to publish.</span><span class="btn dark" style="height:42px">Publish game →</span></div>
+          <span class="ann" style="left:-12px;top:52px">9</span>
+          <span class="ann" style="left:-12px;top:400px">1</span>
+        </div>
+      </div>
+    </div>
+    <div style="max-width:420px">
+      <p class="frame-label">Version 2 → version 3</p>
+      <table style="border-collapse:collapse;font-size:13px">
+        <tr><th style="text-align:left;border-bottom:2px solid #000;padding:6px">v2 (reviewed)</th><th style="text-align:left;border-bottom:2px solid #000;padding:6px">v3</th></tr>
+        <tr><td style="padding:6px;border-bottom:1px solid #ccc">Three equal steps, image drop zones always open</td><td style="padding:6px;border-bottom:1px solid #ccc">Images step collapsed behind one optional button</td></tr>
+        <tr><td style="padding:6px;border-bottom:1px solid #ccc">Only the asterisk marked required fields</td><td style="padding:6px;border-bottom:1px solid #ccc">"You only need two things" box; every optional field labelled</td></tr>
+        <tr><td style="padding:6px;border-bottom:1px solid #ccc">"The build" (jargon)</td><td style="padding:6px;border-bottom:1px solid #ccc">"The game file", with the editor menu path</td></tr>
+        <tr><td style="padding:6px">Placeholder text #a3a3a3 (2.5:1)</td><td style="padding:6px">#6b6b6b (5.3:1); labels 12 px</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="notes">
+    <p><b class="n">1</b>F01 "publish form too long": optional work is hidden until asked for.</p>
+    <p><b class="n">9</b>F09 "didn't know how to publish": the checklist names the two inputs and where the .zip comes from.</p>
+  </div>
+</figure>
+
+
+<!-- =========================================================== Deployment v3 -->
+<figure data-figure="deployment-v3">
+  <h2>Deployment design, version 3</h2>
+  <p class="sub">One public origin: Netlify serves the React pages and proxies dynamic paths to the ASP.NET container, so cookies and the CSRF header behave as in development.</p>
+  <div style="position:relative;width:1300px;height:560px">
+    <svg width="1300" height="560" style="position:absolute;inset:0">
+      <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0a0a0a"/></marker></defs>
+      <line x1="250" y1="120" x2="430" y2="120" stroke="#0a0a0a" stroke-width="2.5" marker-end="url(#ar)"/>
+      <text x="262" y="108" font-size="13" font-family="Consolas">HTTPS (one origin)</text>
+      <line x1="250" y1="420" x2="430" y2="200" stroke="#0a0a0a" stroke-width="2.5" marker-end="url(#ar)"/>
+      <text x="250" y="320" font-size="13" font-family="Consolas">Bearer token</text>
+      <line x1="770" y1="160" x2="900" y2="160" stroke="#0a0a0a" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#ar)"/>
+      <text x="772" y="148" font-size="13" font-family="Consolas">proxy (status 200)</text>
+      <text x="772" y="182" font-size="12" font-family="Consolas" fill="#4d4d4d">/api /auth /media</text>
+      <text x="772" y="198" font-size="12" font-family="Consolas" fill="#4d4d4d">/signin-github</text>
+      <line x1="1080" y1="260" x2="1080" y2="360" stroke="#0a0a0a" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#ar)"/>
+      <line x1="560" y1="440" x2="560" y2="268" stroke="#0a0a0a" stroke-width="2" marker-end="url(#ar)"/>
+      <text x="572" y="350" font-size="13" font-family="Consolas">browser returns to</text>
+      <text x="572" y="366" font-size="13" font-family="Consolas">Netlify /signin-github</text>
+    </svg>
+    <div class="box" style="position:absolute;left:20px;top:70px;width:230px"><strong>Player / creator browser</strong><br><span style="font-size:13px;color:#4d4d4d">React pages, cookie session</span></div>
+    <div class="box" style="position:absolute;left:20px;top:380px;width:230px"><strong>MyEngine editor</strong><br><span style="font-size:13px;color:#4d4d4d">File → Publish (device login)</span></div>
+    <div class="box acc" style="position:absolute;left:430px;top:60px;width:340px;height:200px"><strong>Netlify</strong> <span class="pill acc">live (learner-reported)</span><br><span style="font-size:13px">Static React build (Website/Client)<br>netlify.toml: proxy rules + SPA fallback<br>HTTPS certificate, CDN</span></div>
+    <div class="box" style="position:absolute;left:900px;top:60px;width:360px;height:200px;border-style:dashed"><strong>Render web service</strong> <span class="pill">prepared, not deployed</span><br><span style="font-size:13px">Docker: Website/Dockerfile (render.yaml)<br>ASP.NET Core API, Production mode<br>Site__ForceOrigin = Netlify address<br>GitHub secrets in host settings</span></div>
+    <div class="box" style="position:absolute;left:900px;top:360px;width:360px;height:130px;border-style:dashed"><strong>Persistent volume /var/data</strong><br><span style="font-size:13px">site.db (SQLite) + uploads/<br>Free plan: no disk, data lost on redeploy</span></div>
+    <div class="box" style="position:absolute;left:430px;top:440px;width:240px"><strong>GitHub OAuth app</strong><br><span style="font-size:13px;color:#4d4d4d">callback = Netlify /signin-github</span></div>
+  </div>
+  <div class="legend"><span>solid = in use</span><span style="opacity:.8">dashed = configured in the repository, awaiting hosting account</span></div>
+</figure>
+
+<script>
+  // ERD connector lines: [from (the "1" side), to (the "N" side), label]
+  const rels = [
+    ['USER', 'API_TOKEN', 'authenticates'], ['USER', 'GAME', 'owns'], ['USER', 'COMMENT', 'writes'],
+    ['USER', 'LIKE', 'makes'], ['USER', 'RATING', 'gives'], ['USER', 'REPORT', 'files', 0.3],
+    ['GAME', 'COMMENT', 'has', 0.75], ['GAME', 'REPORT', 'receives'], ['GAME', 'GAME_VERSION', 'releases'],
+    ['GAME', 'LIKE', 'receives'], ['GAME', 'RATING', 'receives'], ['GAME', 'SCREENSHOT', 'displays'], ['GAME', 'GAME_TAG', 'tagged'],
+  ]
+  const svg = document.getElementById('erd-lines'), host = document.getElementById('erd').getBoundingClientRect()
+  const box = id => { const r = document.getElementById(id).getBoundingClientRect(); return { x: r.left - host.left, y: r.top - host.top, w: r.width, h: r.height } }
+  // Point where the line from a's centre towards b leaves a's rectangle.
+  const edge = (a, b) => {
+    const cx = a.x + a.w / 2, cy = a.y + a.h / 2, dx = (b.x + b.w / 2) - cx, dy = (b.y + b.h / 2) - cy
+    const t = Math.min(Math.abs((a.w / 2) / (dx || 1e-9)), Math.abs((a.h / 2) / (dy || 1e-9)))
+    return [cx + dx * t, cy + dy * t]
+  }
+  const NS = 'http://www.w3.org/2000/svg'
+  const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text) e.textContent = text; svg.appendChild(e); return e }
+  // Spread several lines leaving the same box a little so they don't overlap.
+  const used = {}
+  for (const [from, to, label, at = 0.5] of rels) {
+    const a = box(from), b = box(to)
+    let [x1, y1] = edge(a, b), [x2, y2] = edge(b, a)
+    const k = (used[from] = (used[from] ?? 0) + 1)
+    const off = ((k % 3) - 1) * 10
+    if (Math.abs(x2 - x1) > Math.abs(y2 - y1)) { y1 += off } else { x1 += off }
+    el('line', { x1, y1, x2, y2, stroke: (from === 'GAME' && ['REPORT', 'RATING'].includes(to)) || (from === 'USER' && ['REPORT', 'RATING'].includes(to)) ? '#6d28d9' : '#0a0a0a', 'stroke-width': 2 })
+    const len = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / len, uy = (y2 - y1) / len
+    el('text', { x: x1 + ux * 16 - uy * 10 - 4, y: y1 + uy * 16 + ux * 10 + 4, class: 'rel' }, '1')
+    el('text', { x: x2 - ux * 18 - uy * 10 - 4, y: y2 - uy * 18 + ux * 10 + 4, class: 'rel' }, 'N')
+    el('text', { x: x1 + (x2 - x1) * at + uy * 12 + 4, y: y1 + (y2 - y1) * at - ux * 12 + 4, class: 'rel-name' }, label)
+  }
+</script>
+</body>
+</html>

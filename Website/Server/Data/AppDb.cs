@@ -12,6 +12,8 @@ public class AppDb(DbContextOptions<AppDb> options) : DbContext(options)
     public DbSet<Like> Likes => Set<Like>();
     public DbSet<Comment> Comments => Set<Comment>();
     public DbSet<ApiToken> ApiTokens => Set<ApiToken>();
+    public DbSet<Rating> Ratings => Set<Rating>();
+    public DbSet<Report> Reports => Set<Report>();
 
     // SQLite has no date type, so EF stores DateTimes as text and reads them
     // back with Kind = Unspecified — which JSON then writes without a "Z", and
@@ -39,5 +41,17 @@ public class AppDb(DbContextOptions<AppDb> options) : DbContext(options)
         b.Entity<Like>().HasKey(l => new { l.UserId, l.GameId });
 
         b.Entity<ApiToken>().HasIndex(t => t.TokenHash).IsUnique();
+
+        // Ratings + reports belong to a game: deleting the game deletes them
+        // (ON DELETE CASCADE in SQLite, so it holds even for rows EF never loaded).
+        b.Entity<Rating>().HasKey(r => new { r.UserId, r.GameId });
+        b.Entity<Rating>().HasOne<Game>().WithMany(g => g.Ratings).HasForeignKey(r => r.GameId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<Rating>().HasOne<User>().WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<Rating>().ToTable(t => t.HasCheckConstraint("CK_Ratings_Stars", "\"Stars\" BETWEEN 1 AND 5"));
+
+        b.Entity<Report>().HasOne(r => r.Game).WithMany(g => g.Reports).HasForeignKey(r => r.GameId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<Report>().HasOne(r => r.Reporter).WithMany().HasForeignKey(r => r.ReporterId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<Report>().HasIndex(r => new { r.GameId, r.ReporterId }).IsUnique();
+        b.Entity<Report>().HasIndex(r => r.ResolvedAt);
     }
 }

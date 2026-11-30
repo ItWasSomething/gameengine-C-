@@ -53,12 +53,14 @@ public sealed class EditorApp
     private ConsolePanel _console = null!;
     private SceneViewPanel _sceneView = null!;
     private GameViewPanel _gameView = null!;
+    private TimelinePanel _timeline = null!;
     private TagsAndLayersWindow _tagsAndLayers = null!;
     private ScriptSystem _scripts = null!;
     private ScriptEditorPanel _scriptEditor = null!;
     private Build.BuildWindow _build = null!;
     private Publishing.PublishWindow _publish = null!;
     private ProjectHub? _hub;   // non-null until a project is open
+    private readonly FakeCrash _fakeCrash = new();   // Help → Do Not Press
 
     private bool _layoutBuilt;
     private bool _showShortcuts;
@@ -86,7 +88,28 @@ public sealed class EditorApp
         _window.Update += OnUpdate;
         _window.Render += OnRender;
         _window.FramebufferResize += size => _gl.Viewport(size);
+        _window.FocusChanged += focused => _windowFocused = focused;
         _window.Closing += OnClosing;
+    }
+
+    // ---- Idle throttling ----------------------------------------------------------
+    //
+    // An editor sitting in the background shouldn't spin the GPU at full
+    // speed. While the window isn't focused (and the game isn't running —
+    // you might be watching it while typing elsewhere) it redraws 15 times
+    // a second; minimized, 5. Focused, it's back to every vsync.
+    private bool _windowFocused = true;
+
+    private void ThrottleWhenIdle()
+    {
+        bool playing = _ctx != null && _ctx.IsPlaying;
+        bool working = _ctx != null && (_build.Builder.IsRunning || _scripts.IsCompiling);
+        int fps = _window.WindowState == WindowState.Minimized ? 5
+            : !_windowFocused && !playing && !working ? 15
+            : 0;   // 0 = no cap; vsync paces it
+        if ((int)_window.FramesPerSecond == fps) return;
+        _window.FramesPerSecond = fps;
+        _window.UpdatesPerSecond = fps;
     }
 
     public void Run() => _window.Run();
@@ -152,6 +175,7 @@ public sealed class EditorApp
         _project = new ProjectPanel(_ctx);
         _sceneView = new SceneViewPanel(_gl, _ctx, _renderer);
         _gameView = new GameViewPanel(_gl, _ctx, _renderer);
+        _timeline = new TimelinePanel(_ctx);
         _tagsAndLayers = new TagsAndLayersWindow(_ctx);
         _scriptEditor = new ScriptEditorPanel(_ctx, _scripts);
         _ctx.OpenScript = (file, line) => _scriptEditor.Open(file, line);
@@ -161,6 +185,16 @@ public sealed class EditorApp
         _publish = new Publishing.PublishWindow(_ctx, _build, _gameView.SaveScreenshot);
         _build.OpenPublish = () => { _build.Open = false; _publish.Show(); };
         _scripts.CompileFailed += QuackAtCompileErrors;
+        _scripts.CompileFailed += errors =>
+            Toasts.Show($"{errors} script error{(errors == 1 ? "" : "s")} — the last good code keeps running", ToastKind.Error, 4);
+        _scripts.Reloaded += () =>
+        {
+            // A recording holds fields of the old script types; after a swap
+            // they no longer line up, so the history starts over.
+            _ctx.Rewind.Clear();
+            Rewind.StateFields.ClearCache();
+            Toasts.Show(_ctx.IsPlaying ? "Scripts reloaded (rewind history cleared)" : "Scripts compiled", ToastKind.Success);
+        };
         _sceneView.DrawScreenOverlays += DrawDuckBubbles;
 
         Log.Info($"MyEngine editor ready. Project: {projectDirectory}");
@@ -170,6 +204,7 @@ public sealed class EditorApp
         if (_options.OpenWindowOnStart == "build") _build.Open = true;
         if (_options.OpenWindowOnStart == "publish") _publish.Show();
         if (_options.OpenWindowOnStart == "shortcuts") _showShortcuts = true;
+        if (_options.OpenWindowOnStart == "fakecrash") _fakeCrash.Start(_ctx.IsPlaying);
     }
 
     // File → Open Project / recent projects: start a fresh editor process on
@@ -222,7 +257,7 @@ public sealed class EditorApp
 
         // Keep the layout file next to the editor executable rather than in
         // whatever directory it was launched from.
-        _iniPath = Marshal.StringToHGlobalAnsi(Path.Combine(AppContext.BaseDirectory, "editor_layout_v4.ini"));
+        _iniPath = Marshal.StringToHGlobalAnsi(Path.Combine(AppContext.BaseDirectory, "editor_layout_v5.ini"));
         io.NativePtr->IniFilename = (byte*)_iniPath;
 
         string fonts = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
@@ -271,7 +306,20 @@ public sealed class EditorApp
         // Pick up finished script compiles first, so this frame runs the new code.
         _scripts.Update();
         Engine.Input.BeginFrame();
-        _ctx.Scene.Tick((float)delta);
+        // Script exceptions are already caught per callback; this catches the
+        // engine's own (a physics hook, a broken Destroy). Pausing turns
+        // "the editor vanished" into "the game paused and the Console says why".
+        try
+        {
+            _ctx.Scene.Tick((float)delta);
+            _ctx.RecordFrame();
+        }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            Log.Error($"The game loop threw {e.GetType().Name}: {e.Message}{MonoBehaviour.SourceLocation(e)} — paused.");
+            Toasts.Show("Game paused after an engine error (see Console)", ToastKind.Error, 5);
+            _ctx.Pause();
+        }
         Engine.Input.EndFrame();
 
         if (_pendingSceneLoad is { } next)
@@ -292,6 +340,7 @@ public sealed class EditorApp
             _gl.ClearColor(0, 0, 0, 1);
             _gl.Clear(ClearBufferMask.ColorBufferBit);
             _imgui.Render();
+            ThrottleWhenIdle();
             _window.Title = "MyEngine";
             if (_options.ScreenshotPath != null && ++_frame == _options.ScreenshotFrame)
             {
@@ -302,6 +351,7 @@ public sealed class EditorApp
         }
 
         HandleShortcuts();
+        HandleRewindKeys((float)delta);
         DuckAdviceOnSelect();
         DrawMainWindow();
         _hierarchy.Draw();
@@ -313,6 +363,7 @@ public sealed class EditorApp
         if (_focusGameView) { _gameView.RequestFocus = true; _focusGameView = false; }
         _gameView.Draw();
         _sceneView.Draw((float)delta);
+        _timeline.Draw((float)delta);
         _tagsAndLayers.Draw();
         _scriptEditor.Draw(_monoFont);
         _build.Draw();
@@ -321,6 +372,9 @@ public sealed class EditorApp
         DrawSaveBeforeRelaunch();
         DrawAboutWindow();
         DrawShortcutsWindow();
+        ToastOnBuildFinished();
+        Toasts.Draw(EditorTheme.StatusBarHeight);
+        _fakeCrash.Draw();   // last, so it covers everything
         Debug.ExpireLines();
 
         _gl.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
@@ -329,8 +383,9 @@ public sealed class EditorApp
         _gl.ClearColor(0, 0, 0, 1f);
         _gl.Clear(ClearBufferMask.ColorBufferBit);
         _imgui.Render();
+        ThrottleWhenIdle();
 
-        _window.Title = $"{_ctx.SceneDisplayName} - MyEngine Editor" + (_ctx.IsPlaying ? "  [PLAYING]" : "");
+        _window.Title = $"{_ctx.SceneDisplayName} - MyEngine Editor" + (_ctx.IsPlaying ? "  [PLAYING]" : "") + _fakeCrash.TitleSuffix;
 
         _frame++;
         // --play presses Play after the UI has settled, like a real click.
@@ -350,6 +405,7 @@ public sealed class EditorApp
             _gl.ReadPixels(0, 0, (uint)size.X, (uint)size.Y, PixelFormat.Rgba, PixelType.UnsignedByte, p);
         PngWriter.Save(path, size.X, size.Y, pixels);
         Log.Info($"Screenshot saved to {path}");
+        if (_ctx != null) Toasts.Show($"Screenshot saved: {Path.GetFileName(path)}", ToastKind.Success);
     }
 
     // ---- Main window: menu bar, play controls, dockspace ----------------------------
@@ -472,6 +528,8 @@ public sealed class EditorApp
         uint left = DockBuilder.Split(ref center, ImGuiDir.Left, 0.18f);
         uint right = DockBuilder.Split(ref center, ImGuiDir.Right, 0.25f);
         uint bottom = DockBuilder.Split(ref center, ImGuiDir.Down, 0.28f);
+        // The rewind timeline: a short strip under the Scene/Game views.
+        uint timeline = DockBuilder.Split(ref center, ImGuiDir.Down, 0.19f);
 
         DockBuilder.DockWindow(HierarchyPanel.Title, left);
         DockBuilder.DockWindow(InspectorPanel.Title, right);
@@ -479,6 +537,7 @@ public sealed class EditorApp
         DockBuilder.DockWindow(ConsolePanel.Title, bottom);
         DockBuilder.DockWindow(GameViewPanel.Title, center);
         DockBuilder.DockWindow(ScriptEditorPanel.Title, center);
+        DockBuilder.DockWindow(TimelinePanel.Title, timeline);
         DockBuilder.DockWindow(SceneViewPanel.Title, center);   // docked last = the tab shown first
         DockBuilder.Finish(dockId);
     }
@@ -599,6 +658,8 @@ public sealed class EditorApp
         if (ImGui.BeginMenu("Help"))
         {
             if (ImGui.MenuItem("Keyboard Shortcuts", "F1")) _showShortcuts = true;
+            if (ImGui.MenuItem("Do Not Press")) _fakeCrash.Start(_ctx.IsPlaying);
+            if (ImGui.IsItemHovered()) ImGui.SetTooltip("Seriously.");
             if (ImGui.MenuItem("Open MyEngine Games website"))
                 System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(EditorPrefs.Instance.SiteUrl) { UseShellExecute = true });
             ImGui.Separator();
@@ -662,7 +723,7 @@ public sealed class EditorApp
     private void HandleShortcuts()
     {
         var io = ImGui.GetIO();
-        if (io.WantTextInput || Code.CodeEditor.AnyFocused) return;   // typing: leave keys alone
+        if (io.WantTextInput || Code.CodeEditor.AnyFocused || _fakeCrash.IsActive) return;   // typing (or "crashed"): leave keys alone
         bool ctrl = io.KeyCtrl, shift = io.KeyShift;
 
         if (ctrl && ImGui.IsKeyPressed(ImGuiKey.P, false))
@@ -688,6 +749,36 @@ public sealed class EditorApp
         if (ctrl && ImGui.IsKeyPressed(ImGuiKey.D, false)) _ctx.DuplicateSelected();
         if (ImGui.IsKeyPressed(ImGuiKey.Delete, false)) _ctx.DeleteSelected();
         if (ImGui.IsKeyPressed(ImGuiKey.F2, false) && _ctx.Selected != null) _hierarchy.BeginRename(_ctx.Selected);
+    }
+
+    // Time rewind from the keyboard (works even while the Game view has
+    // focus, since they use Ctrl or only act while paused):
+    //   hold Ctrl+R   play backwards; let go to carry on from there
+    //   , and .       one recorded frame back / forward, while paused
+    private bool _rewindKeyHeld;
+
+    private void HandleRewindKeys(float delta)
+    {
+        var io = ImGui.GetIO();
+        bool typing = io.WantTextInput || Code.CodeEditor.AnyFocused || _fakeCrash.IsActive;
+        bool hold = _ctx.IsPlaying && !typing && io.KeyCtrl && ImGui.IsKeyDown(ImGuiKey.R);
+        if (hold) { _rewindKeyHeld = true; _ctx.RewindLive(delta); }
+        else if (_rewindKeyHeld) { _rewindKeyHeld = false; _ctx.EndRewindLive(); }
+
+        if (_ctx.State != PlayState.Paused || typing) return;
+        if (ImGui.IsKeyPressed(ImGuiKey.Comma)) _ctx.StepBack();
+        if (ImGui.IsKeyPressed(ImGuiKey.Period)) _ctx.StepFrame();
+    }
+
+    private Build.GameBuilder.BuildStatus _lastBuildStatus;
+
+    private void ToastOnBuildFinished()
+    {
+        var status = _build.Builder.Status;
+        if (status == _lastBuildStatus) return;
+        _lastBuildStatus = status;
+        if (status == Build.GameBuilder.BuildStatus.Succeeded) Toasts.Show("Build finished", ToastKind.Success, 4);
+        if (status == Build.GameBuilder.BuildStatus.Failed) Toasts.Show("Build failed — see Build Settings", ToastKind.Error, 5);
     }
 
     private void OpenSaveAs()
@@ -799,6 +890,8 @@ public sealed class EditorApp
         ("General", [("Ctrl+S", "Save scene"), ("Ctrl+Shift+S", "Save scene as"), ("Ctrl+N", "New scene"),
                      ("Ctrl+Z / Ctrl+Y", "Undo / redo"), ("Ctrl+B", "Build game"), ("Ctrl+Shift+B", "Build settings"), ("F1", "This list")]),
         ("Play mode", [("Ctrl+P", "Play / stop"), ("Ctrl+Shift+P", "Pause"), ("Ctrl+Alt+P", "Step one frame (paused)")]),
+        ("Time rewind", [("Hold Ctrl+R", "Play backwards (while playing)"), (", / .", "One recorded frame back / forward (paused)"),
+                         ("Drag the Timeline", "Scrub; Play continues from there")]),
         ("Selection", [("Ctrl+D", "Duplicate"), ("Delete", "Delete"), ("F2", "Rename"), ("F", "Frame in Scene view")]),
         ("Scene view", [("Right-drag + WASD/QE", "Fly"), ("Alt + left-drag", "Orbit"), ("Middle-drag", "Pan"),
                         ("Scroll", "Zoom"), ("W / E / R", "Move / rotate / scale gizmo")]),

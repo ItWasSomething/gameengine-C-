@@ -117,6 +117,7 @@ public sealed class Scene
         Time.unscaledTime += realDelta;
         Time.deltaTime = delta;
 
+        foreach (var interp in Interpolators()) interp.RestoreTruePose();
         RunStarts();
 
         // Don't try to catch up more than a quarter second after a hitch
@@ -135,11 +136,53 @@ public sealed class Scene
 
         ProcessDestroyQueue();
         Time.frameCount++;
+
+        // Last: draw FixedUpdate-driven objects part-way into the next step.
+        float alpha = fixedInterpolationAlpha;
+        foreach (var interp in Interpolators()) interp.ShowInterpolatedPose(alpha);
+    }
+
+    // How far real time has got into the next fixed step, 0..1. Rendering
+    // blends between the last two fixed steps by this much.
+    public float fixedInterpolationAlpha => Math.Clamp(_fixedAccumulator / Time.fixedDeltaTime, 0f, 1f);
+
+    // The leftover time not yet used up by a fixed step. The editor's
+    // rewind debugger saves and restores it with each frame.
+    internal float fixedAccumulator
+    {
+        get => _fixedAccumulator;
+        set => _fixedAccumulator = value;
+    }
+
+    private List<TransformInterpolation> Interpolators()
+    {
+        var list = new List<TransformInterpolation>();
+        foreach (var go in AllGameObjects(includeInactive: false))
+            foreach (var c in go.components)
+                if (c is TransformInterpolation { enabled: true } t) list.Add(t);
+        return list;
+    }
+
+    // Puts a scene rebuilt from a snapshot straight into "playing, paused"
+    // without running Awake/OnEnable/Start again — they already ran in the
+    // timeline being restored (the rewind debugger uses this).
+    internal void ResumeWithoutLifecycle()
+    {
+        isPlaying = true;
+        isPaused = true;
+        SceneManager.activeScene = this;
+        foreach (var go in AllGameObjects())
+            foreach (var c in go.components)
+            {
+                c.awoken = true;
+                if (c is MonoBehaviour mb) mb.started = true;
+            }
     }
 
     // One fixed step. Public so the editor can single-step a paused game.
     public void StepFixed()
     {
+        foreach (var interp in Interpolators()) interp.BeginFixedStep();
         Time.inFixedTimeStep = true;
         RunStarts();
         foreach (var mb in ActiveScripts()) if (mb.started) mb.CallFixedUpdate();

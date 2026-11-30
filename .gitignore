@@ -44,6 +44,14 @@ Website/Server/App_Data/
 Website/Server/wwwroot/
 node_modules/
 Website/Client/dist/
+artifacts/website/
+artifacts/site-runtime/
+artifacts/flappy-bird/
 
 # --- Game builds (File > Build Game) ---
 **/Builds/
+
+# --- Generated build/test output (editor zip, release builds, browser profiles) ---
+artifacts/
+# Office lock files
+~$*

@@ -18,6 +18,7 @@ public sealed class GameViewPanel : IDisposable
     private readonly EditorContext _ctx;
     private readonly Renderer3D _renderer;
     private readonly Framebuffer _output;
+    private string? _renderError;
 
     public bool IsFocused { get; private set; }
     public bool IsVisible { get; private set; }
@@ -74,7 +75,17 @@ public sealed class GameViewPanel : IDisposable
         else
         {
             _output.EnsureSize((int)size.X, (int)size.Y);
-            _renderer.Render(_ctx.Scene, CameraView.From(camera, _output.Aspect), _output);
+            try
+            {
+                _renderer.Render(_ctx.Scene, CameraView.From(camera, _output.Aspect), _output);
+                _renderError = null;
+            }
+            catch (Exception e) when (e is not OutOfMemoryException)
+            {
+                // Log once, not 60 times a second.
+                if (_renderError != e.Message) Engine.Log.Error($"Game view render failed: {e.GetType().Name}: {e.Message}");
+                _renderError = e.Message;
+            }
             _gl.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
             dl.AddImageRounded((IntPtr)_output.ColorTexture, min, min + size, new Vector2(0, 1), new Vector2(1, 0), 0xFFFFFFFF, 0);
         }
@@ -83,6 +94,15 @@ public sealed class GameViewPanel : IDisposable
         if (_ctx.IsPlaying)
             dl.AddRect(min, min + size, Widgets.U32(_ctx.State == PlayState.Paused ? EditorTheme.Warning : EditorTheme.Accent), 0, ImDrawFlags.None, 2);
         else EditorTheme.DrawFocusOutline(min, min + size);
+        // Rewound: say so, or the frozen game looks like a bug.
+        if (_ctx.IsRewindingLive || _ctx.Rewind.IsBehindLive)
+        {
+            string badge = _ctx.IsRewindingLive ? "REWINDING" : "VIEWING THE PAST — press Play to continue from here";
+            var ts = ImGui.CalcTextSize(badge);
+            var p = min + new Vector2(12, 10);
+            dl.AddRectFilled(p - new Vector2(8, 4), p + ts + new Vector2(8, 4), Widgets.U32(EditorTheme.Warning));
+            dl.AddText(p, Widgets.U32(new Vector4(0, 0, 0, 1)), badge);
+        }
         if (_ctx.IsPlaying && !IsFocused)
         {
             const string hint = "Click to give the game keyboard focus";

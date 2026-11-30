@@ -1,0 +1,8 @@
+Proxy deployment check (Site:ForceOrigin), 2026-11-30T12:27:38Z
+Server reached at http://127.0.0.1:5092, configured with Site__ForceOrigin=https://myengine-games.example.netlify.app (Production).
+
+GitHub sign-in redirect_uri parameter:
+https://myengine-games.example.netlify.app/signin-github
+
+Correlation cookie flags (should be Secure because the public origin is https):
+Set-Cookie: .AspNetCore.Correlation.VaBjTpqxb69q2plmqY2-u2q33rRDOtdeRH-npY1PBK8=<value>; expires=Mon, 30 Nov 2026 12:42:39 GMT; path=/signin-github; secure; samesite=none; httponly

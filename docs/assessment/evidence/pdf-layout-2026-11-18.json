@@ -1,0 +1,209 @@
+[
+  {
+    "file": "MyEngine-Learning-Aims-A-v2.pdf",
+    "pages": 5,
+    "figurePages": [],
+    "pageChecks": [
+      {
+        "page": 1,
+        "words": 77,
+        "outsidePage": []
+      },
+      {
+        "page": 2,
+        "words": 535,
+        "outsidePage": []
+      },
+      {
+        "page": 3,
+        "words": 558,
+        "outsidePage": []
+      },
+      {
+        "page": 4,
+        "words": 455,
+        "outsidePage": []
+      },
+      {
+        "page": 5,
+        "words": 394,
+        "outsidePage": []
+      }
+    ]
+  },
+  {
+    "file": "MyEngine-Learning-Aims-B-C-v2.pdf",
+    "pages": 32,
+    "figurePages": [
+      7,
+      9,
+      11,
+      13,
+      22,
+      23,
+      24
+    ],
+    "pageChecks": [
+      {
+        "page": 1,
+        "words": 136,
+        "outsidePage": []
+      },
+      {
+        "page": 2,
+        "words": 472,
+        "outsidePage": []
+      },
+      {
+        "page": 3,
+        "words": 289,
+        "outsidePage": []
+      },
+      {
+        "page": 4,
+        "words": 455,
+        "outsidePage": []
+      },
+      {
+        "page": 5,
+        "words": 431,
+        "outsidePage": []
+      },
+      {
+        "page": 6,
+        "words": 156,
+        "outsidePage": []
+      },
+      {
+        "page": 7,
+        "words": 212,
+        "outsidePage": []
+      },
+      {
+        "page": 8,
+        "words": 375,
+        "outsidePage": []
+      },
+      {
+        "page": 9,
+        "words": 217,
+        "outsidePage": []
+      },
+      {
+        "page": 10,
+        "words": 421,
+        "outsidePage": []
+      },
+      {
+        "page": 11,
+        "words": 153,
+        "outsidePage": []
+      },
+      {
+        "page": 12,
+        "words": 413,
+        "outsidePage": []
+      },
+      {
+        "page": 13,
+        "words": 21,
+        "outsidePage": []
+      },
+      {
+        "page": 14,
+        "words": 329,
+        "outsidePage": []
+      },
+      {
+        "page": 15,
+        "words": 94,
+        "outsidePage": []
+      },
+      {
+        "page": 16,
+        "words": 313,
+        "outsidePage": []
+      },
+      {
+        "page": 17,
+        "words": 355,
+        "outsidePage": []
+      },
+      {
+        "page": 18,
+        "words": 52,
+        "outsidePage": []
+      },
+      {
+        "page": 19,
+        "words": 347,
+        "outsidePage": []
+      },
+      {
+        "page": 20,
+        "words": 404,
+        "outsidePage": []
+      },
+      {
+        "page": 21,
+        "words": 433,
+        "outsidePage": []
+      },
+      {
+        "page": 22,
+        "words": 154,
+        "outsidePage": []
+      },
+      {
+        "page": 23,
+        "words": 19,
+        "outsidePage": []
+      },
+      {
+        "page": 24,
+        "words": 186,
+        "outsidePage": []
+      },
+      {
+        "page": 25,
+        "words": 432,
+        "outsidePage": []
+      },
+      {
+        "page": 26,
+        "words": 388,
+        "outsidePage": []
+      },
+      {
+        "page": 27,
+        "words": 429,
+        "outsidePage": []
+      },
+      {
+        "page": 28,
+        "words": 268,
+        "outsidePage": []
+      },
+      {
+        "page": 29,
+        "words": 229,
+        "outsidePage": []
+      },
+      {
+        "page": 30,
+        "words": 393,
+        "outsidePage": []
+      },
+      {
+        "page": 31,
+        "words": 452,
+        "outsidePage": []
+      },
+      {
+        "page": 32,
+        "words": 345,
+        "outsidePage": []
+      }
+    ]
+  }
+]

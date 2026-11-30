@@ -1,0 +1,22 @@
+ID,Priority,Requirement,Acceptance criterion,Implementation,Evidence
+FR01,Must,Public browsing and discovery,Search title or tagline and filter tags with sorting and pagination,Website/Server/Api/GameEndpoints.cs,HTTP05; user session 1 (search/tag completed); Top rated sort HTTP17
+FR02,Must,Account identity,GitHub sign-in establishes a profile and sign-out ends browser access,Website/Server/Auth/AuthSetup.cs,OAUTH01-OAUTH05; LIVE02 live GitHub redirect with registered OAuth app
+FR03,Must,Publish a game,Authenticated creator submits metadata ZIP and optional images and receives a stored game page,Website/Server/Api/GameEndpoints.cs,HTTP04; v3 form simplified after F01/F09 (screenshots)
+FR04,Must,Owner-only game management,Owner can edit or delete and another account cannot change the game,Website/Server/Api/GameEndpoints.cs,HTTP06; user session 1 (edit own game completed)
+FR05,Must,Versioned downloads,Visitors download latest or selected build and counts update,Website/Server/Api/GameEndpoints.cs,HTTP09-HTTP10; user session 1 (download completed); Newest/Older labels after F11
+FR06,Should,Manage presentation images,Owner can update cover and add remove or reorder up to eight screenshots,Website/Server/Api/GameEndpoints.cs,Manual and HTTP tests
+FR07,Should,Likes and comments,One like per user per game and only permitted users delete comments,Website/Server/Api/GameEndpoints.cs,HTTP11; user session 1 (like and comment completed)
+FR08,Should,Profiles and settings,User can edit display name and bio within limits and public profile lists their games,Website/Server/Api/UserEndpoints.cs,HTTP and manual tests
+FR09,Must,Editor publishing authentication,Approve device code then use and revoke editor token,Website/Server/Auth/DeviceLogin.cs,Unit and HTTP tests
+FR10,Must,Input feedback,Invalid metadata or unsupported upload produces an actionable error,Website/Server/Storage/FileStore.cs,Unit HTTP and manual tests
+FR11,Should,"Star ratings (added v3, F07)",Signed-in non-owner rates 1-5 once and can change or clear it; average and count shown on cards and game page; Top rated sort,Website/Server/Api/CommunityEndpoints.cs,HTTP15-HTTP17
+FR12,Should,"Report a game (added v3, F08)",Signed-in non-owner reports with a reason; one open report per user and game; only admins list and resolve reports,Website/Server/Api/CommunityEndpoints.cs,HTTP18-HTTP20
+FR13,Should,Get the engine (added v4),Visitors can download a ready-to-run editor from the site; games can be built from it without the .NET SDK or source code,tools/package-editor.ps1; Editor/Build/GameBuilder.cs; Website/Client/src/pages/GetEngine.tsx,ED01-ED03; review round 2 (F19)
+NFR01,Must,Server-side access control,Anonymous writes rejected and cookie writes require the CSRF header,Website/Server/Auth/AuthSetup.cs,HTTP negative tests
+NFR02,Must,Upload containment,Reject path escape invalid signature and oversized inputs,Website/Server/Storage/FileStore.cs,UTC01-UTC08
+NFR03,Must,Persistent relational records,Relationships and unique game slugs persist with UTC timestamps,Website/Server/Data/AppDb.cs,DB01-DB03; schema upgrade on a real pre-v3 database (evidence log)
+NFR04,Should,Keyboard and responsive usability,Complete core tasks using keyboard with visible focus and no horizontal loss at narrow widths,Website/Client/src,Contrast and 44px targets measured before/after (metrics JSON); keyboard/screen reader audit pending
+NFR05,Should,Local browse performance,Meet K5 under agreed dataset hardware and concurrency,Website/Server/Api/GameEndpoints.cs,Load test pending
+NFR06,Must,Repeatable build and deployment,Build client and server and start production artefact with persistent storage,Website/README.md,LIVE01-LIVE02: hosted on learner PC via Cloudflare tunnel; container route (Dockerfile/render.yaml) prepared
+NFR07,Should,Recoverability,Restore database and uploads within agreed recovery target,Website/Server/App_Data,Restore drill pending
+NFR08,Must,Maintainable implementation,Separate UI API persistence and storage with meaningful automated tests,Website,Source review and test logs

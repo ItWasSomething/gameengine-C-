@@ -52,9 +52,29 @@ var app = builder.Build();
 // No migrations yet: create the database on first run. When the schema
 // starts changing on a live site, switch to EF Core migrations.
 using (var scope = app.Services.CreateScope())
-    scope.ServiceProvider.GetRequiredService<AppDb>().Database.EnsureCreated();
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDb>();
+    db.Database.EnsureCreated();
+    SchemaUpgrade.AddMissingTables(db);   // tables added after a site.db was first made
+}
 
 app.UseForwardedHeaders();
+
+// Deployment behind someone else's proxy (e.g. the React site on Netlify
+// forwarding /api and /auth here): the browser only ever sees the Netlify
+// address, but this server sees its own host name. OAuth builds its
+// callback URL — and the cookie's site — from the request, so pin them to
+// the public address. Unset (the default, and in all local/dev runs) means
+// "trust the request as it arrives". Example: Site__ForceOrigin=https://mygames.netlify.app
+if (Uri.TryCreate(app.Configuration["Site:ForceOrigin"], UriKind.Absolute, out var publicOrigin))
+{
+    app.Use((ctx, next) =>
+    {
+        ctx.Request.Scheme = publicOrigin.Scheme;
+        ctx.Request.Host = new HostString(publicOrigin.Authority);
+        return next();
+    });
+}
 if (!app.Environment.IsDevelopment()) app.UseExceptionHandler(e => e.Run(async ctx =>
 {
     ctx.Response.StatusCode = 500;
@@ -86,6 +106,7 @@ app.UseCsrfHeaderCheck();
 
 app.MapGameEndpoints();
 app.MapUserEndpoints();
+app.MapCommunityEndpoints();
 app.MapGet("/api/health", () => new { ok = true });
 
 // Unknown /api routes are real 404s; any other path is a page of the React

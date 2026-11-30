@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { api, formatBytes, formatCount, timeAgo, type Comment, type GameDetail } from '../api'
+import { api, formatBytes, formatCount, REPORT_REASONS, timeAgo, type Comment, type GameDetail, type RatingSummary } from '../api'
 import { useAuth } from '../auth'
-import { Avatar, Empty, Lightbox, useTitle, useToast } from '../components/ui'
+import { Avatar, Empty, Lightbox, StarPicker, Stars, useTitle, useToast } from '../components/ui'
 
 export function GamePage() {
   const { slug } = useParams()
@@ -88,16 +88,19 @@ export function GamePage() {
             {game.description ? <div className="prose">{game.description}</div> : <p className="muted">No description yet.</p>}
           </div>
 
+          <RatingSection game={game} onChange={r => setGame(g => g && { ...g, ...r })} />
           <Comments slug={game.slug} count={game.commentCount} />
+          <ReportSection game={game} onReported={() => setGame(g => g && { ...g, reportedByMe: true })} />
         </div>
 
         <aside className="game-aside">
           <div className="panel download-panel">
             <div className="panel-pad stack" style={{ gap: 12 }}>
               <span className="label">Windows · .zip{latest ? ` · ${formatBytes(latest.sizeBytes)}` : ''}</span>
-              <button className="btn primary big block" disabled={!latest} onClick={() => download()}>
+              <button className="btn accent big block" disabled={!latest} onClick={() => download()}>
                 ↓ Download{latest ? ` v${latest.version}` : ''}
               </button>
+              {latest && <p className="hint">This is always the <b>newest version</b>. Most players want this one.</p>}
               <button className={`btn block${game.likedByMe ? ' on' : ''}`} onClick={toggleLike} aria-pressed={game.likedByMe}>
                 {game.likedByMe ? '♥ Liked' : '♡ Like'}
               </button>
@@ -106,17 +109,20 @@ export function GamePage() {
               <div><span className="label">Downloads</span><b>{formatCount(game.downloads)}</b></div>
               <div><span className="label">Likes</span><b>{formatCount(game.likes)}</b></div>
               <div><span className="label">Version</span><b>{latest?.version ?? '—'}</b></div>
-              <div><span className="label">Released</span><b style={{ fontSize: 14 }}>{new Date(game.createdAt).toLocaleDateString()}</b></div>
+              <div><span className="label">Rating</span><b>{game.rating != null ? `★ ${game.rating.toFixed(1)}` : '—'}</b></div>
             </div>
           </div>
 
           <div className="panel panel-pad">
-            <span className="label">Versions</span>
+            <span className="label">All versions</span>
+            {game.versions.length > 1 && <p className="hint" style={{ marginTop: 8 }}>Older versions are kept in case an update breaks something for you.</p>}
             <ul className="versions" style={{ margin: '8px 0 0', padding: 0 }}>
               {game.versions.map((v, i) => (
                 <li key={v.id}>
-                  <span className="v">v{v.version}{i === 0 && <span className="label" style={{ marginLeft: 8 }}>latest</span>}</span>
-                  <button className="link-btn" onClick={() => download(v.id)}>{formatBytes(v.sizeBytes)} ↓</button>
+                  <span className="v">v{v.version}{i === 0
+                    ? <span className="pill accent">Newest</span>
+                    : <span className="pill">Older</span>}</span>
+                  <button className="btn small" onClick={() => download(v.id)} aria-label={`Download version ${v.version}, ${formatBytes(v.sizeBytes)}`}>↓ {formatBytes(v.sizeBytes)}</button>
                   <span className="label" style={{ gridColumn: '1 / -1' }}>{timeAgo(v.createdAt)} · {formatCount(v.downloads)} downloads</span>
                   {v.changelog && <span className="changelog">{v.changelog}</span>}
                 </li>
@@ -124,7 +130,7 @@ export function GamePage() {
             </ul>
           </div>
           <p className="muted" style={{ fontSize: 13, marginTop: 16 }}>
-            Unzip and run the .exe. Windows may warn about an unknown publisher — games here aren't code-signed.
+            How to play: unzip the download, then double-click the .exe inside. Windows may warn about an unknown publisher, because games here aren't code-signed.
           </p>
         </aside>
       </div>
@@ -201,5 +207,103 @@ function Comments({ slug, count }: { slug: string; count: number }) {
         ))}
       </div>
     </div>
+  )
+}
+
+function RatingSection({ game, onChange }: { game: GameDetail; onChange: (r: RatingSummary) => void }) {
+  const { me } = useAuth()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const rate = async (stars: number | null) => {
+    setBusy(true)
+    setError(null)
+    try {
+      onChange(await api<RatingSummary>(`/api/games/${game.slug}/rating`, stars == null ? { method: 'DELETE' } : { method: 'PUT', json: { stars } }))
+    } catch (err) {
+      setError((err as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="section">
+      <span className="label">Ratings</span>
+      <div className="row" style={{ gap: 24, alignItems: 'center' }}>
+        <Stars value={game.rating} count={game.ratingCount} />
+        <span className="spacer" />
+        {game.isOwner ? <span className="muted">You can't rate your own game.</span>
+          : me ? (
+            <div className="row" style={{ gap: 12 }}>
+              <span className="muted">{game.myRating ? 'Your rating' : 'Rate it'}</span>
+              <StarPicker value={game.myRating} onChange={rate} disabled={busy} />
+              {game.myRating != null && <button className="link-btn" onClick={() => rate(null)} disabled={busy}>clear</button>}
+            </div>
+          ) : <Link className="btn small" to={`/login?next=/games/${game.slug}`}>Sign in to rate</Link>}
+      </div>
+      {error && <div className="error-box" style={{ marginTop: 12 }}>{error}</div>}
+    </div>
+  )
+}
+
+function ReportSection({ game, onReported }: { game: GameDetail; onReported: () => void }) {
+  const { me } = useAuth()
+  const [open, setOpen] = useState(false)
+  const [reason, setReason] = useState('')
+  const [details, setDetails] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  if (game.isOwner) return null
+  if (game.reportedByMe) return <p className="muted report-note" role="status">You reported this game. An admin will review it.</p>
+  if (!open) {
+    return (
+      <p className="report-note">
+        {me
+          ? <button className="link-btn" onClick={() => setOpen(true)}>Report this game</button>
+          : <Link className="link-btn" to={`/login?next=/games/${game.slug}`}>Sign in to report this game</Link>}
+      </p>
+    )
+  }
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setBusy(true)
+    setError(null)
+    try {
+      await api(`/api/games/${game.slug}/report`, { method: 'POST', json: { reason, details } })
+      onReported()
+    } catch (err) {
+      setError((err as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <form className="section panel panel-pad stack" onSubmit={submit} aria-labelledby="report-title">
+      <h3 id="report-title">Report this game</h3>
+      <p className="muted">Reports go to the site admins only. The creator won't see who reported it.</p>
+      <fieldset className="choices">
+        <legend className="visually-hidden">Reason</legend>
+        {REPORT_REASONS.map(([key, text]) => (
+          <label key={key} className="choice">
+            <input type="radio" name="reason" value={key} checked={reason === key} onChange={() => setReason(key)} />
+            <span>{text}</span>
+          </label>
+        ))}
+      </fieldset>
+      <label className="field"><span>Details {reason === 'other' ? '*' : '(optional)'}</span>
+        <textarea className="textarea" style={{ minHeight: 90 }} maxLength={1000} value={details} onChange={e => setDetails(e.target.value)}
+          placeholder="What happened? e.g. which version, what the warning said" />
+      </label>
+      {error && <div className="error-box" role="alert">{error}</div>}
+      <div className="row">
+        <button type="button" className="btn ghost" onClick={() => setOpen(false)}>Cancel</button>
+        <span className="spacer" />
+        <button className="btn primary" disabled={busy || !reason || (reason === 'other' && !details.trim())}>{busy ? 'Sending…' : 'Send report'}</button>
+      </div>
+    </form>
   )
 }

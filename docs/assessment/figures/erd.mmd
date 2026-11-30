@@ -1,0 +1,10 @@
+erDiagram
+    USER ||--o{ GAME : owns
+    USER ||--o{ COMMENT : writes
+    USER ||--o{ LIKE : makes
+    USER ||--o{ API_TOKEN : authenticates
+    GAME ||--o{ GAME_TAG : categorised
+    GAME ||--o{ SCREENSHOT : displays
+    GAME ||--o{ GAME_VERSION : releases
+    GAME ||--o{ LIKE : receives
+    GAME ||--o{ COMMENT : contains

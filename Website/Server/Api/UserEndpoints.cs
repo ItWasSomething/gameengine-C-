@@ -22,7 +22,7 @@ public static class UserEndpoints
         // handler signs the cookie in and finally redirects to returnUrl.
         app.MapGet("/auth/github", (string? returnUrl, IConfiguration config) =>
             AuthSetup.GitHubConfigured(config)
-                ? Results.Challenge(new AuthenticationProperties { RedirectUri = SafeReturnUrl(returnUrl) }, [AuthSetup.GitHubScheme])
+                ? Results.Challenge(new AuthenticationProperties { RedirectUri = AuthSetup.SafeReturnUrl(returnUrl) }, [AuthSetup.GitHubScheme])
                 : Results.Problem("GitHub login isn't configured on this server. See Website/README.md.", statusCode: 503));
 
         app.MapPost("/auth/logout", async (HttpContext ctx) =>
@@ -35,7 +35,7 @@ public static class UserEndpoints
         // site can be tried before an OAuth app is registered.
         if (app.Environment.IsDevelopment())
         {
-            app.MapPost("/auth/dev-login", async (DevLoginRequest body, HttpContext ctx, AppDb db) =>
+            app.MapPost("/auth/dev-login", async (DevLoginRequest body, HttpContext ctx, AppDb db, IConfiguration config) =>
             {
                 string wanted = (body.Username ?? "").Trim();
                 if (wanted.Length is 0 or > 39) return GameEndpoints.Problem("Pick a username (1-39 characters).");
@@ -48,7 +48,7 @@ public static class UserEndpoints
                 }
                 var identity = new ClaimsIdentity(UserClaims.For(user), CookieAuthenticationDefaults.AuthenticationScheme);
                 await ctx.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
-                return Results.Ok(ToMe(user));
+                return Results.Ok(ToMe(user, config));
             });
         }
 
@@ -56,10 +56,10 @@ public static class UserEndpoints
 
         var me = app.MapGroup("/api/me").RequireAuthorization();
 
-        me.MapGet("/", async (ClaimsPrincipal user, AppDb db) =>
-            await db.Users.FindAsync(user.UserId()) is { } u ? Results.Ok(ToMe(u)) : Results.Unauthorized());
+        me.MapGet("/", async (ClaimsPrincipal user, AppDb db, IConfiguration config) =>
+            await db.Users.FindAsync(user.UserId()) is { } u ? Results.Ok(ToMe(u, config)) : Results.Unauthorized());
 
-        me.MapPatch("/", async (UpdateMeRequest body, ClaimsPrincipal user, AppDb db) =>
+        me.MapPatch("/", async (UpdateMeRequest body, ClaimsPrincipal user, AppDb db, IConfiguration config) =>
         {
             var u = await db.Users.FindAsync(user.UserId());
             if (u == null) return Results.Unauthorized();
@@ -75,7 +75,7 @@ public static class UserEndpoints
                 u.Bio = bio.Trim();
             }
             await db.SaveChangesAsync();
-            return Results.Ok(ToMe(u));
+            return Results.Ok(ToMe(u, config));
         });
 
         // The editor's Publish dialog lists these to offer "upload as a new version of…".
@@ -155,11 +155,8 @@ public static class UserEndpoints
         });
     }
 
-    private static MeDto ToMe(User u) =>
-        new(u.Username, string.IsNullOrEmpty(u.DisplayName) ? u.Username : u.DisplayName, u.AvatarUrl, u.Bio, u.GitHubId != null);
+    private static MeDto ToMe(User u, IConfiguration config) =>
+        new(u.Username, string.IsNullOrEmpty(u.DisplayName) ? u.Username : u.DisplayName, u.AvatarUrl, u.Bio, u.GitHubId != null,
+            Admins.IsAdmin(u.Username, config));
 
-    // Only allow redirects back into our own site ("/games/x"), never to
-    // "https://evil.example" or protocol-relative "//evil.example".
-    private static string SafeReturnUrl(string? url) =>
-        !string.IsNullOrEmpty(url) && url.StartsWith('/') && !url.StartsWith("//") && !url.StartsWith("/\\") ? url : "/";
 }

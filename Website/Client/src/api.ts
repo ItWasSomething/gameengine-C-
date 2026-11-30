@@ -2,11 +2,12 @@
 // Server/Api/Dtos.cs) and one small fetch wrapper.
 
 export interface UserSummary { username: string; displayName: string; avatarUrl: string }
-export interface Me extends UserSummary { bio: string; hasGitHub: boolean }
+export interface Me extends UserSummary { bio: string; hasGitHub: boolean; isAdmin: boolean }
 
 export interface GameCard {
   slug: string; title: string; tagline: string; coverUrl: string | null; author: UserSummary
   tags: string[]; likes: number; downloads: number; latestVersion: string | null; updatedAt: string
+  rating: number | null; ratingCount: number
 }
 
 export interface Screenshot { id: number; url: string }
@@ -16,6 +17,7 @@ export interface GameDetail {
   slug: string; title: string; tagline: string; description: string; coverUrl: string | null; author: UserSummary
   tags: string[]; likes: number; downloads: number; likedByMe: boolean; isOwner: boolean; commentCount: number
   screenshots: Screenshot[]; versions: Version[]; createdAt: string; updatedAt: string
+  rating: number | null; ratingCount: number; myRating: number | null; reportedByMe: boolean
 }
 
 export interface Comment { id: number; author: UserSummary; body: string; createdAt: string; canDelete: boolean }
@@ -24,6 +26,20 @@ export interface Profile { user: UserSummary; bio: string; joinedAt: string; gam
 export interface TagCount { name: string; count: number }
 export interface Token { id: number; name: string; createdAt: string; lastUsedAt: string | null }
 export interface Providers { github: boolean; dev: boolean }
+export interface RatingSummary { rating: number | null; ratingCount: number; myRating: number | null }
+export interface Report {
+  id: number; gameSlug: string; gameTitle: string; gameOwner: UserSummary; reporter: UserSummary
+  reason: string; details: string; createdAt: string; resolvedAt: string | null; openReportsForGame: number
+}
+
+// Must match Report.Reasons on the server (Server/Data/Models.cs).
+export const REPORT_REASONS: [string, string][] = [
+  ['broken', "It doesn't start or is broken"],
+  ['malware', 'It looks unsafe (virus / malware warning)'],
+  ['inappropriate', 'Inappropriate or offensive content'],
+  ['stolen', "It's someone else's game"],
+  ['other', 'Something else (explain below)'],
+]
 
 export class ApiError extends Error {
   status: number

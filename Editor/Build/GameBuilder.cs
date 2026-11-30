@@ -8,8 +8,12 @@ namespace Editor.Build;
 
 // File → Build Game: turns a project into a .zip anyone can unzip and play.
 //
-//   1. `dotnet publish` the Game project (the same player you get from
-//      `dotnet run --project Game -- scene x.scene`) for Windows.
+//   1. Get the player (the same program you get from
+//      `dotnet run --project Game -- scene x.scene`):
+//        • downloaded editor: a ready-built copy ships in <editor>/Player/,
+//          so building needs no .NET SDK and no source code — just a copy;
+//        • running from the repo: `dotnet publish` the Game project.
+//      Every MyEngine game uses the same player; only Data/ differs.
 //   2. Copy the project's data next to it:      MyGame/
 //        Data/Assets/...            scenes, prefabs     ├─ MyGame.exe
 //        Data/ProjectSettings/...   tags, layers        ├─ (runtime + engine dlls)
@@ -85,21 +89,34 @@ public sealed class GameBuilder
         string startScene = Path.Combine(projectDir, s.StartScene.Replace('/', Path.DirectorySeparatorChar));
         if (!File.Exists(startScene))
             throw new InvalidOperationException($"Start scene \"{s.StartScene}\" doesn't exist. Pick one in Build Settings.");
-        string gameProject = FindGameProject(projectDir)
-            ?? throw new InvalidOperationException("Can't find Game/Game.csproj. Building needs the MyEngine source folder (the one with MyEngine.slnx) and the .NET SDK.");
-
-        // ---- 1. Publish the player ----------------------------------------------------
-        string playerDir = Path.Combine(projectDir, "Library", "PlayerBuild");
-        if (Directory.Exists(playerDir)) Directory.Delete(playerDir, recursive: true);
-        Report("Compiling the player (first build takes a minute)", 0.08f);
-        var args = new List<string>
+        // ---- 1. Get the player -------------------------------------------------------------
+        string playerDir;
+        bool selfContained = s.SelfContained;
+        if (BundledPlayerDir() is { } bundled)
         {
-            "publish", gameProject, "-c", "Release", "-r", "win-x64",
-            "--self-contained", s.SelfContained ? "true" : "false",
-            "-o", playerDir, "-nologo", "-p:DebugType=None",
-        };
-        int exit = await RunProcessAsync("dotnet", args, token);
-        if (exit != 0) throw new InvalidOperationException($"dotnet publish failed (exit code {exit}) — see the build log.");
+            // Downloaded editor: the player was published (self-contained) when
+            // the editor was packaged, so there's nothing to compile.
+            playerDir = bundled;
+            selfContained = true;
+            Report("Using the bundled player", 0.3f);
+            if (!s.SelfContained) AddLog("Note: the bundled player always includes the .NET runtime.");
+        }
+        else
+        {
+            string gameProject = FindGameProject(projectDir)
+                ?? throw new InvalidOperationException("Can't find the game player. A downloaded editor keeps it in its Player folder (reinstall if it's missing); a source checkout needs the MyEngine folder with MyEngine.slnx and the .NET SDK.");
+            playerDir = Path.Combine(projectDir, "Library", "PlayerBuild");
+            if (Directory.Exists(playerDir)) Directory.Delete(playerDir, recursive: true);
+            Report("Compiling the player (first build takes a minute)", 0.08f);
+            var args = new List<string>
+            {
+                "publish", gameProject, "-c", "Release", "-r", "win-x64",
+                "--self-contained", selfContained ? "true" : "false",
+                "-o", playerDir, "-nologo", "-p:DebugType=None",
+            };
+            int exit = await RunProcessAsync("dotnet", args, token);
+            if (exit != 0) throw new InvalidOperationException($"dotnet publish failed (exit code {exit}) — see the build log.");
+        }
 
         // ---- 2. Stage the build folder ----------------------------------------------------
         Report("Copying game data", 0.7f);
@@ -129,7 +146,7 @@ public sealed class GameBuilder
         }, new JsonSerializerOptions { WriteIndented = true }));
         File.WriteAllText(Path.Combine(stage, "README.txt"),
             $"{s.ProductName} {s.Version}\r\n\r\nRun {s.SafeName}.exe to play. Esc quits.\r\n" +
-            (s.SelfContained ? "" : "Needs the .NET 10 Desktop Runtime: https://dotnet.microsoft.com/download\r\n") +
+            (selfContained ? "" : "Needs the .NET 10 Desktop Runtime: https://dotnet.microsoft.com/download\r\n") +
             "\r\nMade with MyEngine.\r\n");
 
         // ---- 4. Zip ------------------------------------------------------------------------------
@@ -141,6 +158,14 @@ public sealed class GameBuilder
         ZipFile.CreateFromDirectory(stage, zip, CompressionLevel.Optimal, includeBaseDirectory: true);
         AddLog($"Zip: {new FileInfo(zip).Length / 1024 / 1024.0:0.0} MB");
         return zip;
+    }
+
+    // <editor folder>/Player/Game.exe, present in the downloadable editor
+    // (tools/package-editor.ps1 puts it there); null when running from source.
+    public static string? BundledPlayerDir()
+    {
+        string dir = Path.Combine(AppContext.BaseDirectory, "Player");
+        return File.Exists(Path.Combine(dir, "Game.exe")) && File.Exists(Path.Combine(dir, "Game.dll")) ? dir : null;
     }
 
     // Walk up from the editor's exe (then from the project) until

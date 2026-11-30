@@ -24,6 +24,7 @@ export function GameCardView({ game }: { game: GameCard }) {
         <Avatar user={game.author} size="small" />
         <span className="by">{game.author.displayName}</span>
         <span className="spacer" />
+        {game.rating != null && <span className="card-rating" title={`Rated ${game.rating.toFixed(1)} out of 5 by ${game.ratingCount}`}>★ {game.rating.toFixed(1)}</span>}
         <span title="Likes">♥ {formatCount(game.likes)}</span>
         <span title="Downloads">↓ {formatCount(game.downloads)}</span>
       </div>
@@ -144,4 +145,36 @@ export function useToast(): [ReactNode, (msg: string) => void] {
 
 export function useTitle(title: string) {
   useEffect(() => { document.title = title ? `${title} — MyEngine Games` : 'MyEngine Games' }, [title])
+}
+
+// Read-only stars, e.g. "★★★★☆ 4.2 (12 ratings)". The text is what screen
+// readers get; the glyphs are decoration.
+export function Stars({ value, count }: { value: number | null; count: number }) {
+  if (value == null) return <span className="muted">No ratings yet</span>
+  const full = Math.round(value)
+  return (
+    <span className="stars-read" aria-label={`Rated ${value.toFixed(1)} out of 5 by ${count} ${count === 1 ? 'person' : 'people'}`}>
+      <span className="stars-glyphs" aria-hidden>{'★'.repeat(full)}<span className="stars-off">{'★'.repeat(5 - full)}</span></span>
+      <b aria-hidden>{value.toFixed(1)}</b>
+      <span className="label" aria-hidden>({count})</span>
+    </span>
+  )
+}
+
+// Pick 1-5 stars. A radio group, so it works with Tab + arrow keys and is
+// announced as "3 stars, 3 of 5" — not five unlabeled buttons.
+export function StarPicker({ value, onChange, disabled }: { value: number | null; onChange: (stars: number) => void; disabled?: boolean }) {
+  const [hover, setHover] = useState<number | null>(null)
+  const shown = hover ?? value ?? 0
+  return (
+    <div className="star-picker" role="radiogroup" aria-label="Your rating" onMouseLeave={() => setHover(null)}>
+      {[1, 2, 3, 4, 5].map(n => (
+        <label key={n} className={n <= shown ? 'on' : ''} onMouseEnter={() => setHover(n)}>
+          <input type="radio" name="stars" value={n} checked={value === n} disabled={disabled} onChange={() => onChange(n)} />
+          <span aria-hidden>★</span>
+          <span className="visually-hidden">{n} star{n === 1 ? '' : 's'}</span>
+        </label>
+      ))}
+    </div>
+  )
 }
