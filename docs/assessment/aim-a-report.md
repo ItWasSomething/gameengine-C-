@@ -1,4 +1,4 @@
-# Aim A — Applications and considerations for full stack development (A.P1, A.P2, A.M1, A.D1)
+# Aim A: Applications and considerations for full stack development (A.P1, A.P2, A.M1, A.D1)
 
 Audience: owner of Soume Computing. Context: junior developer recruitment exercise. Version 3, revised 30 November 2026. Unit 25: Full Stack Development, Learning Aim A.
 
@@ -35,9 +35,9 @@ Git records changes and supports review and rollback. Automated builds, static a
 
 Developers usually pick a recognised stack rather than individual tools:
 
-- **LAMP** (Linux, Apache, MySQL, PHP): cheap shared hosting.
-- **MERN** (MongoDB, Express, React, Node): one language, JavaScript, end to end.
-- **.NET + React**: a typed language on both sides and strong tooling.
+- LAMP (Linux, Apache, MySQL, PHP): cheap shared hosting.
+- MERN (MongoDB, Express, React, Node): one language, JavaScript, end to end.
+- .NET + React: a typed language on both sides and strong tooling.
 
 The "best" stack is the one the team can maintain and that fits the data. A team of C# developers gains little from switching to Node just because it is popular.
 
@@ -45,12 +45,12 @@ The "best" stack is the one the team can maintain and that fits the data. A team
 
 Deploying is where full stack projects most often stall, because the front end and back end have different hosting needs. Static pages can go on a CDN almost for free. An API with a database needs a running process and persistent storage. MyEngine Games shows the problem directly:
 
-- **Front end:** the React build is on Netlify, a static host.
-- **Back end:** Netlify can't run the ASP.NET API, so the API is packaged as a Docker container for a platform such as Render.
-- **Joining them:** Netlify proxies `/api` and `/auth` to the container, so the browser still sees one website, and cookies and security headers keep working.
-- **Configuration:** two settings that worked locally needed changing for this layout. OAuth had to be told the public address, or sign-in would set its cookie on the wrong domain. The database needed a way to add new tables to an existing file without losing data.
+- Front end: the React build is on Netlify, a static host.
+- Back end: Netlify can't run the ASP.NET API, so the API is packaged as a Docker container for a platform such as Render.
+- Joining them: Netlify proxies `/api` and `/auth` to the container, so the browser still sees one website, and cookies and security headers keep working.
+- Configuration: two settings that worked locally needed changing for this layout. OAuth had to be told the public address, or sign-in would set its cookie on the wrong domain. The database needed a way to add new tables to an existing file without losing data.
 
-Neither problem appears in local development. That's why a deployment pipeline with a staging environment, automated tests and a backup/restore rehearsal is part of the tooling, not an extra.
+Neither problem appears in local development, so a deployment pipeline with a staging environment, automated tests and a backup/restore rehearsal belongs in the tooling from the start.
 
 ## Situation 1: online retail and product discovery (A.P1, A.M1)
 
@@ -66,7 +66,7 @@ An educational organisation needs learners to access course content while staff 
 
 Analysis: shared records allow learners and teachers to use the same course information without distributing conflicting copies. Extensibility lets an institution meet local teaching needs. The drawbacks include hosting, plugin compatibility, backup responsibility and the impact of downtime during deadlines. Individuals with limited bandwidth or assistive technology can be disadvantaged by a heavy or inaccessible interface. Organisations must decide which data genuinely needs to be collected and who should be able to access it.
 
-Judgment: an established learning platform is usually a stronger starting point than recreating its basic capabilities. Custom development is valuable for gaps and integrations, provided it preserves accessibility and data control. A locally successful feature is not effective if it prevents part of the class from participating.
+Judgment: an established learning platform is usually a stronger starting point than recreating its basic capabilities. Custom development pays off for gaps and integrations, provided it preserves accessibility and data control. A locally successful feature is not effective if it prevents part of the class from participating.
 
 ## Situation 3: collaborative software development (A.P1, A.M1)
 
@@ -114,10 +114,10 @@ Operational and environmental costs also scale with unnecessary transfers and re
 
 Comparing the three situations gives four questions that decide whether full stack development will have a positive impact for a given need:
 
-1. **Is there shared data that changes?** Retail stock, course records and project issues all do. That is what justifies a back end and database. A brochure site doesn't.
-2. **Do different people need different permissions?** Customers versus staff, learners versus teachers, contributors versus maintainers. If yes, server-side rules are essential, and getting them wrong has a high impact (another user's data).
-3. **Can the organisation operate it?** Hosting, backups, updates and security patches are permanent costs. Moodle and Shopify's models exist partly because many organisations can't run everything themselves. For them, the positive impact comes from extending a platform, not building one.
-4. **Will real users be able to use it?** This is the question teams most often answer last, and it changes the impact most.
+1. Is there shared data that changes? Retail stock, course records and project issues all do. That is what justifies a back end and database. A brochure site doesn't.
+2. Do different people need different permissions? Customers versus staff, learners versus teachers, contributors versus maintainers. If yes, server-side rules are essential, and getting them wrong has a high impact (another user's data).
+3. Can the organisation operate it? Hosting, backups, updates and security patches are permanent costs. Moodle and Shopify's models exist partly because many organisations can't run everything themselves. For them, the positive impact comes from extending a platform, not building one.
+4. Will real users be able to use it? Teams often check this last, even though it changes the impact most.
 
 My own project is concrete evidence for the fourth point. MyEngine Games passed all 33 of its automated tests, yet when two people reviewed the designs they found 14 problems in one sitting:
 
@@ -127,24 +127,22 @@ My own project is concrete evidence for the fourth point. MyEngine Games passed 
 - grey text with a contrast ratio of 2.5:1 (below the 4.5:1 WCAG minimum)
 - touch targets 28 px tall on a phone
 
-None of these could be found by testing the code. The fixes were cheap: the text contrast became 5.3:1 and the targets 44 px. But until then the solution would have had a smaller and less inclusive impact than its working code suggested. **The technical stack decides what a full stack solution can do; whether it has a positive impact depends on whether people were involved in checking it.**
+Testing the code could not have found any of these. The fixes were cheap (the text contrast became 5.3:1 and the targets 44 px), but until then the site would have reached fewer people, and served them less well, than its working code suggested. The choice of stack limits what a solution can do; how much good it does depends on people checking it.
 
 ## Overall evaluation and recommendation (A.D1)
 
-Full stack development is most valuable when an identified need spans shared data, controlled changes and a usable interface. The examples show that different needs imply different priorities: transaction reliability, learning inclusion and coordinated workflows. A static website is adequate for unchanging public information; an integrated application earns its extra cost when users need persistent, authorised interaction.
+Full stack development is most useful when an identified need spans shared data, controlled changes and a usable interface. The examples show that different needs imply different priorities: transaction reliability, learning inclusion and coordinated workflows. A static website is adequate for unchanging public information; an integrated application earns its extra cost when users need persistent, authorised interaction.
 
 For MyEngine Games, a reusable API is justified because both the browser and the desktop editor publish content. React, ASP.NET and SQLite match the existing skills and the small scale. The benefit is a connected publishing workflow; the cost is maintaining two application layers, authentication, storage and, as deployment showed, two kinds of hosting.
 
-**Recommendation to Soume Computing:**
+Recommendation to Soume Computing:
 
 - Use full stack development where a need involves shared, changing data with different permissions.
 - Choose the smallest stack the team can operate.
 - Plan deployment from the first week.
 - Put real users in front of the design before treating automated tests as proof of quality.
 
-Larger infrastructure should follow measured constraints rather than come before them.
-
-The following reference list identifies the sources supporting factual descriptions. The comparisons and recommendations are reasoned evaluations, rather than claims of measured outcomes at these organisations.
+Add larger infrastructure only when measurements show it is needed.
 
 ## Assessment coverage
 

@@ -4,25 +4,25 @@ Unit 25: Full Stack Development. Version 3, 30 November 2026. Project: MyEngine 
 
 ## How this pack is organised
 
-1. **Proposal:** business problem, scope, requirements, KPIs with results, risks.
-2. **Design specification:** what changed after review, architecture, deployment, wireframes, ERD, data dictionary, pseudocode, accessibility, reuse, justification.
-3. **Requirements:** FR01–FR12, NFR01–NFR08 with evidence for each.
-4. **Review and acceptance:** client approval, both design reviews, the 14-item feedback decision register, user acceptance session 1.
-5. **Development:** layers, every iteration including the feedback-driven iteration 3 with before/after screenshots, deployment, development log.
-6. **Testing:** strategy, 40 automated cases plus upgrade/deployment/browser checks, user testing, manual checks, defect register.
-7. **Evaluation:** requirements and KPIs, effectiveness, efficiency, process quality, conclusions, future development.
+1. Proposal: business problem, scope, requirements, KPIs with results, risks.
+2. Design specification: what changed after review, architecture, deployment, wireframes, ERD, data dictionary, pseudocode, accessibility, reuse, justification.
+3. Requirements: FR01-FR12, NFR01-NFR08 with evidence for each.
+4. Review and acceptance: client approval, both design reviews, the 14-item feedback decision register, user acceptance session 1.
+5. Development: layers, every iteration including the feedback-driven iteration 3 with before/after screenshots, deployment, development log.
+6. Testing: strategy, 40 automated cases plus upgrade/deployment/browser checks, user testing, manual checks, defect register.
+7. Evaluation: requirements and KPIs, effectiveness, efficiency, process quality, conclusions, future development.
 
 ## Brief-to-evidence mapping
 
 | Criterion | What the brief asks for | Where the evidence is | Status |
 |---|---|---|---|
 | B.P3 | Proposal: context, solution, FR/NFR, KPIs, risks | Proposal; requirements | Complete |
-| B.P3 | Designs: requirement specs, algorithms, visual design, data design, accessibility, reuse | Design spec: Figures B1–B8, pseudocode for publish/browse/download/rate/report, ERD v3 + data dictionary, design tokens, accessibility plan, reuse table | Complete |
+| B.P3 | Designs: requirement specs, algorithms, visual design, data design, accessibility, reuse | Design spec: Figures B1-B8, pseudocode for publish/browse/download/rate/report, ERD v3 + data dictionary, design tokens, accessibility plan, reuse table | Complete |
 | B.P4 | Review designs with at least two people; record feedback | Review section: Төгөлдөр (graphic designer) and Түвшинжаргал (player), in person, 21 Nov; 14 comments | Complete |
-| B.M2 | Refine designs in response to feedback and justify changes | Feedback decision register (accept/defer/reject with reasons); design spec "What changed from version 2" and "Design review and justification"; review round 2 confirming the changes (F15–F19) | Complete |
+| B.M2 | Refine designs in response to feedback and justify changes | Feedback decision register (accept/defer/reject with reasons); design spec "What changed from version 2" and "Design review and justification"; review round 2 confirming the changes (F15-F19) | Complete |
 | C.P5 | Full stack solution using a deployment stack | React/TypeScript + ASP.NET Core + EF Core/SQLite + file store + editor client; live over HTTPS from the learner's PC (Cloudflare tunnel, GitHub OAuth); downloadable editor via GitHub Releases; container route prepared | Complete |
 | C.P6 | Test with several methods including test plans and unit test cases; document defects | 40 automated cases (unit, database, HTTP, OAuth), upgrade and origin checks, before/after browser metrics, user acceptance session, defect register | Complete. Manual keyboard/screen-reader checks pending |
-| C.M3 | Iterative development; feedback used to produce an updated version | Iterations 1–4; iteration 3 driven by F01–F14 (before/after screenshots and metrics); iteration 4 (editor download, hosting); round 2 review confirming both | Complete |
+| C.M3 | Iterative development; feedback used to produce an updated version | Iterations 1-4; iteration 3 driven by F01-F14 (before/after screenshots and metrics); iteration 4 (editor download, hosting); round 2 review confirming both | Complete |
 | BC.D2 | Evaluate the refined solution against requirements: efficiency, effectiveness, conclusions, future | Evaluation chapter | Complete. KPIs K2, K3, K5, K7 not measured; stated as such |
 
 The assessor decides achievement; this table only shows where each piece of evidence is.

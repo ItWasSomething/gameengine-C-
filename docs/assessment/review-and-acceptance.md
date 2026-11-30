@@ -1,6 +1,6 @@
 # Client approval, design review and user acceptance (B.P4, B.M2, C.P6)
 
-Version 3, 30 November 2026. This section records the review activities the learner carried out with other people, what they said, and what was done in response. Reviewer comments are recorded as the learner reported them; where a detail was not written down at the time (task timings, satisfaction scores) the record says so instead of filling it in.
+Version 3, 30 November 2026. Reviewer comments are as the learner reported them. Details that were not written down at the time, such as task timings and satisfaction scores, are marked as not recorded.
 
 ## Client proposal approval (B.P3)
 
@@ -48,8 +48,8 @@ Each comment was given an ID, a decision and a reason. "Accepted" items were bui
 | F04 | Төгөлдөр | Too monochrome | **Accept in part.** One accent colour was added (violet, taken from the existing CRT panel). The black-and-white identity shared with the editor was kept; full colour was rejected. Colour is used only for "selected" and "main action" so it carries meaning. | NFR04 | `--accent` on download button, selected filters, ratings, focus ring, "Newest" | after-home-desktop.png, after-game-dark.png |
 | F05 | Төгөлдөр | Grey text hard to read | **Accept.** Measured: placeholder/count grey #a3a3a3 was only 2.5:1 on white (WCAG AA needs 4.5:1). | NFR04 | Captions #6b6b6b → #4d4d4d (8.4:1); faint #a3a3a3 → #6b6b6b (5.3:1); labels 11 → 12 px | before/after-metrics.json |
 | F06 | Төгөлдөр | Dark mode borders vanish | **Accept.** Inner dividers were #2a2a2a on #0a0a0a, almost invisible. | NFR04 | Dark hairline #2a2a2a (1.4:1) → #606060 (3.2:1); dark captions lightened | before/after-game-dark.png |
-| F07 | Түвшинжаргал | Wants ratings/reviews | **Accept.** Likes only say "I enjoyed it"; ratings help choose between games. Written reviews already exist as comments, so only star ratings were added. | New FR11 | 1–5 stars per user per game, average on cards and game page, "Top rated" sort; owner cannot rate own game | HTTP15–HTTP17, after-rating-section.png |
-| F08 | Түвшинжаргал | Wants to report a game | **Accept.** The site distributes Windows executables; players need a route to flag broken or unsafe uploads, and this also addresses risk R1 in the proposal. | New FR12 | Report form (reason + details), one open report per user/game, admin-only queue with resolve/reopen | HTTP18–HTTP20, after-report-form.png, after-admin-reports.png |
+| F07 | Түвшинжаргал | Wants ratings/reviews | **Accept.** Likes only say "I enjoyed it"; ratings help choose between games. Written reviews already exist as comments, so only star ratings were added. | New FR11 | 1-5 stars per user per game, average on cards and game page, "Top rated" sort; owner cannot rate own game | HTTP15-HTTP17, after-rating-section.png |
+| F08 | Түвшинжаргал | Wants to report a game | **Accept.** The site distributes Windows executables; players need a route to flag broken or unsafe uploads, and this also addresses risk R1 in the proposal. | New FR12 | Report form (reason + details), one open report per user/game, admin-only queue with resolve/reopen | HTTP18-HTTP20, after-report-form.png, after-admin-reports.png |
 | F09 | Түвшинжаргал | Didn't understand how to publish | **Accept.** | FR03 | "You only need two things" box naming the title, the .zip and the editor menu that makes it; "The build" renamed "The game file" | after-publish-desktop.png |
 | F10 | Түвшинжаргал | Why is GitHub needed? | **Accept (explain).** Added "Why GitHub?" with a sign-up link, and stated that browsing and downloading need no account. | FR02 | Expandable explanation on the sign-in page | after-login-desktop.png |
 | F11 | Түвшинжаргал | Which version to download? | **Accept.** | FR05 | Main button in accent with "always the newest version"; versions marked Newest/Older with real buttons and an explanation | before/after-game-desktop.png |
@@ -75,20 +75,20 @@ Each comment was given an ID, a decision and a reason. "Accepted" items were bui
 | Download a game | Correct .zip downloaded | Completed | Not timed | Mostly smooth. Choosing a version had already been raised as confusing in design review (F11). |
 | Like a game and post a comment | Like counted once; comment shown | Completed | Not timed | Mostly smooth |
 | Edit own game | Changes saved and visible | Completed | Not timed | Mostly smooth |
-| Publish a new game | Game page created | Not attempted in this session | — | Publishing was covered in design review (F01, F09) |
-| Approve the editor login and revoke the token | Token works, then is denied | Not attempted | — | Editor flow not part of this session |
+| Publish a new game | Game page created | Not attempted in this session | n/a | Publishing was covered in design review (F01, F09) |
+| Approve the editor login and revoke the token | Token works, then is denied | Not attempted | n/a | Editor flow not part of this session |
 
-The overall result the learner recorded is that the session "went mostly smoothly". Times and 1–5 satisfaction scores were not recorded, so KPIs K2 and K3 cannot be stated as measured (see evaluation).
+The overall result the learner recorded is that the session "went mostly smoothly". Times and 1-5 satisfaction scores were not recorded, so KPIs K2 and K3 cannot be stated as measured (see evaluation).
 
 ## Design review round 2: version 3 (30 November 2026) (B.M2, BC.D2)
 
 Both reviewers looked at version 3, including the new Get MyEngine page with its downloadable editor. Their comments, as the learner reported them:
 
-- Adding the **second colour** was "a really great choice". It supports the small graphic animation in the hero section.
-- For **personal preference** they would have added more animation. But for a game-engine site, what is there now is "more than enough", and adding more would only dilute the design and "sway away future users from using the site".
-- "A **simple, authentic** site beats a classy site for this one." A visually more aesthetic site can have its upside, but that isn't this site's purpose.
-- The reworked **Post a game** page is better.
-- Downloading an **.exe** is "way better" than downloading the GitHub repository and using the terminal to run it.
+- Adding the second colour was "a really great choice". It supports the small graphic animation in the hero section.
+- For personal preference they would have added more animation. But for a game-engine site, what is there now is "more than enough", and adding more would only dilute the design and "sway away future users from using the site".
+- "A simple, authentic site beats a classy site for this one." A visually more aesthetic site can have its upside, but that isn't this site's purpose.
+- The reworked Post a game page is better.
+- Downloading an .exe is "way better" than downloading the GitHub repository and using the terminal to run it.
 
 | ID | Comment | Decision and justification | Effect |
 |---|---|---|---|
@@ -98,8 +98,8 @@ Both reviewers looked at version 3, including the new Get MyEngine page with its
 | F18 | The reworked Post a game page is better | **Keep.** Confirms F01/F09. | No change; F01/F09 validated |
 | F19 | An .exe download is far better than cloning the repo and using a terminal | **Keep.** Confirms iteration 4 (downloadable editor, Get MyEngine page). | No change; iteration 4 validated |
 
-Round 2 raised no new problems: every comment confirmed a v3 or v4 change, or (F16) set a limit on further change. This closes the feedback loop. Round 1 found the problems, version 3 changed them, and round 2 confirmed the changes worked for the same people.
+Round 2 raised no new problems. Every comment confirmed a v3 or v4 change, apart from F16, which set a limit on further change. The same two people who found the problems in round 1 confirmed the fixes in round 2.
 
 ## Recommended further testing (C.P6)
 
-Round 2 gives the reviewers' qualitative judgement of version 3. A timed task session would add numbers for K2/K3. It should cover publishing and a phone, recording each person's time, any help needed and a 1–5 score. Ideally it would include people who haven't seen the site before, so that discoverability is tested fairly.
+Round 2 gives the reviewers' qualitative judgement of version 3. A timed task session would add numbers for K2/K3. It should cover publishing and a phone, recording each person's time, any help needed and a 1-5 score. Ideally it would include people who haven't seen the site before, so that discoverability is tested fairly.

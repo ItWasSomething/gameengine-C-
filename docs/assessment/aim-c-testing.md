@@ -1,11 +1,11 @@
-# Aim C — Test plan, cases and results (C.P6)
+# Aim C: Test plan, cases and results (C.P6)
 
 Version 3, 30 November 2026 (first prepared 9 November). Four methods were used, each answering a different question:
 
-- **Automated tests:** does the code enforce its rules?
-- **Browser measurement:** did the visual fixes actually change the numbers?
-- **Design review:** does the design make sense to other people?
-- **User acceptance testing:** can real people complete the tasks?
+- Automated tests: does the code enforce its rules?
+- Browser measurement: did the visual fixes change the measured numbers?
+- Design review: does the design make sense to other people?
+- User acceptance testing: can real people complete the tasks?
 
 Results are taken only from logs in `evidence/` and the recorded sessions.
 
@@ -73,14 +73,14 @@ Synthetic signature tests deliberately do not validate archive structure or imag
 
 ## Executed results (C.P6)
 
-- Initial unit/database suite: **14 passed, 0 failed**.
-- Earlier extended unit/database/HTTP suite: **27 passed, 0 failed**; retained in automated-checks.txt.
-- Current unit/database/HTTP/OAuth suite, 18 November 2026: **33 passed, 0 failed**, unrestricted process exit 0; see evidence/automated-checks-2026-11-18-unrestricted.txt.
-- Initial restricted-environment run on the same date: **19 passed, 14 failed**, retained in evidence/automated-checks-2026-11-18.txt. Authentication request failures in the restricted Windows context were resolved by the unrestricted rerun; they have not been hidden.
+- Initial unit/database suite: 14 passed, 0 failed.
+- Earlier extended unit/database/HTTP suite: 27 passed, 0 failed; retained in automated-checks.txt.
+- Current unit/database/HTTP/OAuth suite, 18 November 2026: 33 passed, 0 failed, unrestricted process exit 0; see evidence/automated-checks-2026-11-18-unrestricted.txt.
+- Initial restricted-environment run on the same date: 19 passed, 14 failed, retained in evidence/automated-checks-2026-11-18.txt. Authentication request failures in the restricted Windows context were resolved by the unrestricted rerun; they have not been hidden.
 - Client production build: passed with Node 24.13.1 after an initial Node 18 environment failure.
-- oxlint rerun on 18 November 2026: exit 0 with **15 warnings**, including effect state updates, mixed hook/component exports, an existing missing key and upstream CRTWarp ref access. See evidence/client-lint-2026-11-18.txt.
-- Release packaging: **passed**; see [server-publish.txt](evidence/server-publish.txt).
-- **30 November 2026 (v3): 40 passed, 0 failed**, exit 0 (`evidence/automated-checks-2026-11-30.txt`): the 33 earlier cases plus HTTP15–HTTP20 and DB03. Every earlier case still passes, so the refinement introduced no regression in publishing, ownership, CSRF, downloads, device login or OAuth.
+- oxlint rerun on 18 November 2026: exit 0 with 15 warnings, including effect state updates, mixed hook/component exports, an existing missing key and upstream CRTWarp ref access. See evidence/client-lint-2026-11-18.txt.
+- Release packaging: passed; see [server-publish.txt](evidence/server-publish.txt).
+- 30 November 2026 (v3): 40 passed, 0 failed, exit 0 (`evidence/automated-checks-2026-11-30.txt`): the 33 earlier cases plus HTTP15-HTTP20 and DB03. Every earlier case still passes, so the refinement introduced no regression in publishing, ownership, CSRF, downloads, device login or OAuth.
 - UPG01 and ORIG01: passed (`evidence/schema-upgrade-2026-11-30.txt`, `evidence/force-origin-2026-11-30.txt`).
 - UI01: smallest tap target 28 → 44 px, sort tabs 32 → 44 px, body 15 → 16 px, captions 11 → 12 px at #4d4d4d, no overflow, no exceptions (`evidence/before-metrics.json`, `evidence/after-metrics.json`).
 - Client build (v3): passed. Lint: exit 0, 15 warnings (unchanged count).
@@ -98,7 +98,7 @@ Session 1 used version 2 on the learner's PC, with Төгөлдөр and Түвш
 | Publish a new game | Not attempted |
 | Editor device login | Not attempted |
 
-The learner recorded that the session "went mostly smoothly". No times or satisfaction scores were recorded. The design-review comments (F01–F14) gave more specific problems than the session did, and those drove iteration 3. A timed retest on v3, including publishing and rating on a phone, is the main remaining test activity.
+The learner recorded that the session "went mostly smoothly". No times or satisfaction scores were recorded. The design-review comments (F01-F14) gave more specific problems than the session did, and those drove iteration 3. A timed retest on v3, including publishing and rating on a phone, is the main remaining test activity.
 
 ## Manual regression and accessibility checks (C.P6)
 
@@ -118,7 +118,7 @@ The learner recorded that the session "went mostly smoothly". No times or satisf
 | M12 | Comments and profile limits at/above boundary | Correct validation and no executable markup | Pending |
 | M13 | Delete own game, inspect metadata/files | No accessible leftover game content | Pending |
 
-## Performance and recovery plan — not executed (C.P6)
+## Performance and recovery plan: not executed (C.P6)
 
 For K5, seed 100 games in a disposable dataset and record machine specifications, build configuration, dataset size and five concurrent clients. Warm up, then collect at least 100 browse response times and calculate p95 and error rate. Do not use the development server's first request as the result. Compare against the agreed 500 ms target and investigate query plans before changing storage technology.
 

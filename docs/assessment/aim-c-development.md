@@ -1,4 +1,4 @@
-# Aim C — Development, iteration and deployment (C.P5, C.M3)
+# Aim C: Development, iteration and deployment (C.P5, C.M3)
 
 ## Baseline and scope (C.P5)
 
@@ -26,7 +26,7 @@ Observed baseline: the common layout had no bypass link. The account disclosure 
 
 Implemented refinement in `Layout.tsx` and `index.css`:
 
-- Add a keyboard-visible “Skip to content” link targeting a focusable main region.
+- Add a keyboard-visible "Skip to content" link targeting a focusable main region.
 - Give the account disclosure an explicit controlled-region relationship.
 - Close the disclosure on Escape and return focus to its opening button.
 - Remove both document listeners when the effect ends.
@@ -67,7 +67,7 @@ Run the API in a separate terminal using `dotnet run --project Website/Server` a
 
 ## Deployment (current): hosted on the learner's PC (C.P5)
 
-The site is live from the learner's PC. The server runs in Production mode with its own data folder, and a Cloudflare quick tunnel gives it a public `https://…trycloudflare.com` address with HTTPS. GitHub sign-in is configured through an OAuth app whose callback is that address. Verified over the public address: the home, game and Get MyEngine pages, `/api/health`, and the GitHub redirect with the correct client ID and callback (LIVE01–LIVE02 in testing).
+The site is live from the learner's PC. The server runs in Production mode with its own data folder, and a Cloudflare quick tunnel gives it a public `https://…trycloudflare.com` address with HTTPS. GitHub sign-in is configured through an OAuth app whose callback is that address. Verified over the public address: the home, game and Get MyEngine pages, `/api/health`, and the GitHub redirect with the correct client ID and callback (LIVE01-LIVE02 in testing).
 
 ![Figure C14. Live site over the public tunnel address, 30 November 2026: home page of the newly deployed (still empty) site.](figures/live/live-home-desktop.png)
 
@@ -81,8 +81,8 @@ Limits: the site is only up while the PC is on, and a quick tunnel's address cha
 
 The target is one public origin (design Figure B2):
 
-- **Front end:** the React build is served by Netlify.
-- **Back end:** Netlify forwards `/api`, `/auth`, `/media` and `/signin-github` to the ASP.NET container.
+- Front end: the React build is served by Netlify.
+- Back end: Netlify forwards `/api`, `/auth`, `/media` and `/signin-github` to the ASP.NET container.
 
 | Part | What exists | Status |
 |---|---|---|
@@ -100,7 +100,7 @@ Steps to finish the back end:
 4. Replace `YOUR-BACKEND` in `netlify.toml` with the Render address and redeploy Netlify.
 5. Check `/api/health` through the Netlify address, then sign in, publish, rate and report once.
 
-**Known limit:** Render's free plan has no persistent disk, so the SQLite file and uploads are wiped on each redeploy. That's acceptable for a demonstration. Real use needs the paid disk (commented in `render.yaml`) and the backup/restore rehearsal in K7.
+Known limit: Render's free plan has no persistent disk, so the SQLite file and uploads are wiped on each redeploy. That's acceptable for a demonstration. Real use needs the paid disk (commented in `render.yaml`) and the backup/restore rehearsal in K7.
 
 ## Development log (C.M3)
 
@@ -111,16 +111,16 @@ Steps to finish the back end:
 | 2026-11-09 | Add keyboard navigation improvements | Layout.tsx and index.css diff | Manual interaction audit |
 | 2026-11-09 | Add and run unit/database checks | 14 cases passed before HTTP suite was added | Extended suite evidence |
 | 2026-11-09 | Diagnose Node mismatch and build | Node 18 failure; Node 24 success | Use correct PATH consistently |
-| 2026-11-12 | GitHub OAuth recovery, OAuth test host, CRT panel | OAUTH01–05; browser checks | Live OAuth |
+| 2026-11-12 | GitHub OAuth recovery, OAuth test host, CRT panel | OAUTH01-05; browser checks | Live OAuth |
 | 2026-11-18 | Version 2 documents; client approval of v2 proposal | v2 Word files; 33/33 checks | Design review |
-| 2026-11-21 | Design review with Төгөлдөр and Түвшинжаргал (in person) | 14 comments → feedback register F01–F14 | Decide and act on each |
+| 2026-11-21 | Design review with Төгөлдөр and Түвшинжаргал (in person) | 14 comments → feedback register F01-F14 | Decide and act on each |
 | 2026-11-26 | User acceptance session 1 on v2 (localhost) | 4 tasks completed, "mostly smooth"; not timed | Timed retest on v3 |
 | 2026-11-30 | Iteration 3: refinement from feedback | Before screenshots → Rating/Report tables, endpoints, UI → 7 new checks → after screenshots; 40/40 pass | Retest with users |
-| 2026-11-30 | Deployment preparation | Dockerfile, render.yaml, netlify.toml, ForceOrigin verified | — |
-| 2026-11-30 | Iteration 4: packaged editor, Get MyEngine page, GitHub release v0.1.0 | Editor ran from an unzipped folder; game built from the bundled player ran | — |
-| 2026-11-30 | Movement Shooter added to the download; release v0.1.1 | Shooter and an editor-built game both start from a fresh unzip; v0.1.1 is the latest release | — |
+| 2026-11-30 | Deployment preparation | Dockerfile, render.yaml, netlify.toml, ForceOrigin verified | n/a |
+| 2026-11-30 | Iteration 4: packaged editor, Get MyEngine page, GitHub release v0.1.0 | Editor ran from an unzipped folder; game built from the bundled player ran | n/a |
+| 2026-11-30 | Movement Shooter added to the download; release v0.1.1 | Shooter and an editor-built game both start from a fresh unzip; v0.1.1 is the latest release | n/a |
 | 2026-11-30 | Site hosted on the learner's PC via Cloudflare tunnel; GitHub OAuth app | Pages, API and GitHub redirect verified over the public address | Keep PC on; permanent address |
-| 2026-11-30 | Design review round 2 on v3 | F15–F19: all confirm the changes; no new issues | Timed retest |
+| 2026-11-30 | Design review round 2 on v3 | F15-F19: all confirm the changes; no new issues | Timed retest |
 
 Effort per session was not logged in hours. The order above is the real order of work.
 
@@ -155,24 +155,24 @@ Source reference at export: Git HEAD 3a63f505ec6b2b87cd10c27bd89563d8d4d80b0e pl
 
 ## Iteration 3: refinement from design review (30 November 2026) (C.M3, B.M2)
 
-This is the feedback-driven iteration. The process:
+Iteration 3 responded to the design-review feedback, in six steps:
 
-1. **Freeze a baseline.** The v2 site was built and seeded with the same demo content (five games, two versions, likes and a comment), and the pages the reviewers commented on were screenshotted at fixed sizes (`capture-site.mjs`). The script also measured the smallest touch target, caption size and colour, and horizontal overflow on a 390 px phone.
-2. **Change the data layer first.** Added `Rating` and `Report` entities with keys, a CHECK constraint and cascading foreign keys (`Data/Models.cs`, `AppDb.cs`). Added `SchemaUpgrade` so an existing `site.db` gains the new tables on start-up instead of crashing with "no such table".
-3. **API.** Added `Api/CommunityEndpoints.cs`:
+1. Freeze a baseline. The v2 site was built and seeded with the same demo content (five games, two versions, likes and a comment), and the pages the reviewers commented on were screenshotted at fixed sizes (`capture-site.mjs`). The script also measured the smallest touch target, caption size and colour, and horizontal overflow on a 390 px phone.
+2. Change the data layer first. Added `Rating` and `Report` entities with keys, a CHECK constraint and cascading foreign keys (`Data/Models.cs`, `AppDb.cs`). Added `SchemaUpgrade` so an existing `site.db` gains the new tables on start-up instead of crashing with "no such table".
+3. API. Added `Api/CommunityEndpoints.cs`:
    - `PUT`/`DELETE /api/games/{slug}/rating`
    - `POST /api/games/{slug}/report`
    - `GET /api/reports` and `POST /api/reports/{id}/resolve` (admin only, via `Auth/Admins.cs`)
 
    Game cards and the detail response now carry the rating average and count, the viewer's own rating and whether they have reported the game. The browse query gained a `rated` sort, and `/api/me` reports `isAdmin`.
-4. **Tests before UI.** Added HTTP15–HTTP20 and DB03 to the existing suite. They cover one rating per user, the validation limits, the self-rating and self-report blocks, the admin-only queue, re-reporting updating rather than duplicating, and cascade deletion checked directly in the SQLite file. They passed on their first full run alongside the existing 33.
-5. **Front end:**
+4. Tests before UI. Added HTTP15-HTTP20 and DB03 to the existing suite. They cover one rating per user, the validation limits, the self-rating and self-report blocks, the admin-only queue, re-reporting updating rather than duplicating, and cascade deletion checked directly in the SQLite file. They passed on their first full run alongside the existing 33.
+5. Front end:
    - `StarPicker` (an accessible radio group), `Stars`, `RatingSection` and `ReportSection`
    - the admin `ReportsPage`
    - "How it works" strip, the publish checklist with the collapsed images step, and the "Why GitHub?" panel
    - clearer version labels
    - the stylesheet token changes for contrast, accent and phone sizes
-6. **Regression and after state.** 40/40 automated checks pass; build OK; lint stays at the 15 pre-existing warnings (one new warning in my own page was fixed). The same capture script was run against a fresh v3 server.
+6. Regression and after state. 40/40 automated checks pass; build OK; lint stays at the 15 pre-existing warnings (one new warning in my own page was fixed). The same capture script was run against a fresh v3 server.
 
 | Measured on a 390 px phone | Before (v2) | After (v3) |
 |---|---|---|
@@ -209,19 +209,19 @@ All before/after images, including the mobile game page, login and publish pages
 
 The home page and publish page told people to "build your game in the MyEngine editor", but the site gave no way to get it. The only route was cloning the GitHub repository and running it from a terminal. Iteration 4 closes that gap, and round 2 of design review (F19) confirmed it.
 
-- **Packaged editor.** `tools/package-editor.ps1` publishes the editor as `MyEngine.exe` with the .NET runtime included. It also bundles a ready-built game player and the sample project, and zips the result (76 MB). It is not a single-file exe on purpose: the script compiler gives Roslyn the real DLL files on disk.
-- **Build Game without the source code.** `GameBuilder` now copies the bundled player when it exists, so making a game needs neither the repo nor the .NET SDK. From a source checkout it still compiles the player as before.
-- **Bug found by packaging.** The sample script `PlayerMovement3D.cs` declared `Input`/`Key` aliases the engine already provides globally, so it didn't compile. Fixed.
-- **Movement Shooter sample.** The FPS wave shooter (wall-running, rocket jumps, four weapons) is engine code rather than an editor project, so it ships as a ready-to-play game in `Samples/Movement Shooter`. It is a copy of the game player whose `game.json` says `"mode": "fps"`; editor-built games are unaffected. Its window title now uses the game's name.
-- **Releases.** The zip is published as GitHub releases: v0.1.0 (editor and sample project, 80 MB) and v0.1.1 (adds the Movement Shooter, 117 MB, marked latest). The site's new **Get MyEngine** page links to GitHub's permanent "latest release" URL, so a new version needs no site change; it served v0.1.1 as soon as that was published. The first release was accidentally published as a pre-release, and the "latest" URL returned 404 because it ignores pre-releases. Marking it as a normal release fixed it.
-- **Phone header.** The third nav link overflowed a 390 px screen. Nav links now scroll inside the bar, and on phones "Browse" is hidden (the logo goes home) and "Post a game" shortens to "Post". Measured: page width 390 = viewport, so no horizontal scroll.
-- **Hosting.** The site now runs on the learner's PC in Production mode. It is published to `%LOCALAPPDATA%\MyEngineGames` and exposed through a Cloudflare quick tunnel (`tools/host-site.ps1`), with GitHub sign-in configured through an OAuth app. The script finds pages relative to the app folder; the first run served the API but 404'd the pages because it started from the wrong folder, which was fixed. A `-ReuseTunnel` option restarts the site without changing its public address.
+- Packaged editor. `tools/package-editor.ps1` publishes the editor as `MyEngine.exe` with the .NET runtime included. It also bundles a ready-built game player and the sample project, and zips the result (76 MB). It is not a single-file exe on purpose: the script compiler gives Roslyn the real DLL files on disk.
+- Build Game without the source code. `GameBuilder` now copies the bundled player when it exists, so making a game needs neither the repo nor the .NET SDK. From a source checkout it still compiles the player as before.
+- Bug found by packaging. The sample script `PlayerMovement3D.cs` declared `Input`/`Key` aliases the engine already provides globally, so it didn't compile. Fixed.
+- Movement Shooter sample. The FPS wave shooter (wall-running, rocket jumps, four weapons) is engine code rather than an editor project, so it ships as a ready-to-play game in `Samples/Movement Shooter`. It is a copy of the game player whose `game.json` says `"mode": "fps"`; editor-built games are unaffected. Its window title now uses the game's name.
+- Releases. The zip is published as GitHub releases: v0.1.0 (editor and sample project, 80 MB) and v0.1.1 (adds the Movement Shooter, 117 MB, marked latest). The site's new Get MyEngine page links to GitHub's permanent "latest release" URL, so a new version needs no site change; it served v0.1.1 as soon as that was published. The first release was accidentally published as a pre-release, and the "latest" URL returned 404 because it ignores pre-releases. Marking it as a normal release fixed it.
+- Phone header. The third nav link overflowed a 390 px screen. Nav links now scroll inside the bar, and on phones "Browse" is hidden (the logo goes home) and "Post a game" shortens to "Post". Measured: page width 390 = viewport, so no horizontal scroll.
+- Hosting. The site now runs on the learner's PC in Production mode. It is published to `%LOCALAPPDATA%\MyEngineGames` and exposed through a Cloudflare quick tunnel (`tools/host-site.ps1`), with GitHub sign-in configured through an OAuth app. The script finds pages relative to the app folder; the first run served the API but 404'd the pages because it started from the wrong folder, which was fixed. A `-ReuseTunnel` option restarts the site without changing its public address.
 
 ## Evidence update: 30 November 2026
 
 - Design review and user acceptance session 1 took place and are recorded in the review section.
 - Iteration 3 above is the change made in response.
-- Automated suite: **40 passed, 0 failed** (`evidence/automated-checks-2026-11-30.txt`).
+- Automated suite: 40 passed, 0 failed (`evidence/automated-checks-2026-11-30.txt`).
 - Client build: passed. Lint: exit 0 with 15 warnings, the same count as v2; none were introduced by this iteration.
 - New evidence logs: `schema-upgrade-2026-11-30.txt`, `force-origin-2026-11-30.txt`, `before-metrics.json`, `after-metrics.json`.
 - v2 documents are kept unchanged by the learner (available on request).

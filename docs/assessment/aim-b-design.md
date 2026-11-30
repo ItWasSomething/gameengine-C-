@@ -1,6 +1,6 @@
-# Aim B — Software design specification (B.P3, B.M2)
+# Aim B: Software design specification (B.P3, B.M2)
 
-Version 3.0, 30 November 2026. Version 2 (18 November) was reviewed by two people, Төгөлдөр and Түвшинжаргал. This version records what changed because of that review and why; each change carries its feedback ID (F01–F14, see the feedback decision register). Version 2 is kept unchanged by the learner as the record of what the reviewers saw (available on request). Requirement IDs refer to [requirements.csv](requirements.csv).
+Version 3.0, 30 November 2026. Version 2 (18 November) was reviewed by two people, Төгөлдөр and Түвшинжаргал. This version records what changed because of that review and why; each change carries its feedback ID (F01-F14, see the feedback decision register). Version 2 is kept unchanged by the learner as the record of what the reviewers saw (available on request). Requirement IDs refer to [requirements.csv](requirements.csv).
 
 ## What changed from version 2 (B.M2)
 
@@ -32,7 +32,7 @@ The browser only ever talks to the Netlify address. Netlify serves the built Rea
 | Creator | Sign in → new game → metadata/media/build → game page | Authenticated create; only owner edits |
 | Returning creator | Profile → own game → edit → new version | Server checks game ownership |
 | Community user | Game → like/comment → remove own contribution | One like; comment author/game owner removal per implementation |
-| Rater (v3) | Game → choose 1–5 stars → change or clear | Signed in; one rating per account; not on own game |
+| Rater (v3) | Game → choose 1-5 stars → change or clear | Signed in; one rating per account; not on own game |
 | Reporter (v3) | Game → Report → reason + details → confirmation | Signed in; one open report per account per game; not own game |
 | Admin (v3) | Account menu → Reported games → open game → mark resolved / reopen | Username listed in server configuration `Site:Admins`; checked on every request |
 | Editor user | Start device login → browser approval → poll → publish | Secret device code exchanged for scoped user identity |
@@ -117,19 +117,19 @@ On narrow screens, game cards and the game detail/download region stack vertical
 | Account navigation | Custom ARIA application menu | Ordinary button and links with expanded state and Escape-to-close; avoids pretending to implement menu arrow-key semantics |
 | Colour (F04) | Full colour palette | One accent. Keeps the brand shared with the editor; one colour can mean "act here / selected" consistently. |
 | Feedback on games (F07) | Written reviews with scores | Star ratings only. Comments already hold written opinions; separate reviews would duplicate them. |
-| Rating storage (F07) | Store a running average on Game | Separate Rating table, average computed in the query. Changing or removing a rating stays correct, and one-per-user is a primary key, not code. |
+| Rating storage (F07) | Store a running average on Game | Separate Rating table, average computed in the query. Changing or removing a rating stays correct, and the primary key enforces one rating per user. |
 | Moderation (F08) | Admin role column in the database | Admin usernames in server configuration. Nobody can grant themselves admin through the API, and there are only one or two moderators. |
 | Reports from one person (F08) | Allow unlimited reports | One open report per user per game (unique index). Re-reporting updates it, so one person can't flood the queue. |
 | Adding tables to a live database | Switch to EF Core migrations now | Start-up upgrader that creates missing tables from EF's own script. Enough for new tables; migrations become necessary for column changes (documented limit). |
 | Front-end hosting | Separate origins with CORS | Netlify proxy to the API: one origin, so cookies and the CSRF header work unchanged |
 | Login without GitHub (F13) | Email + password accounts | Deferred: needs password storage, reset emails and abuse protection. An explanation was added instead. |
-| Browser play (F14) | WebGL/WebAssembly build | Rejected for now: a new engine target, not a website feature |
+| Browser play (F14) | WebGL/WebAssembly build | Rejected for now: it would need a new engine build target |
 
 ## Data requirements and ERD (B.P3)
 
 ![Figure B6. Entity relationship diagram, version 3. Rating and Report (violet) were added after design review.](figures/erd-v3.png)
 
-Rating and Report have explicit foreign keys to Game and User with ON DELETE CASCADE. Deleting a game removes its ratings and reports in the database itself, which HTTP20 checks directly in the SQLite file. Rating also has a CHECK constraint (1–5 stars), so bad data is refused by the database even if the API were bypassed (DB03). For the older tables, relationships above express intended integrity. EF explicitly configures some relationships and infers others. GameTag, Screenshot and Like have scalar GameId without a Game navigation in the current model; verify actual SQLite foreign keys rather than claiming every conceptual edge is enforced. Review deletion cleanup in endpoint code when changing schema.
+Rating and Report have explicit foreign keys to Game and User with ON DELETE CASCADE. Deleting a game removes its ratings and reports in the database itself, which HTTP20 checks directly in the SQLite file. Rating also has a CHECK constraint (1-5 stars), so bad data is refused by the database even if the API were bypassed (DB03). For the older tables, relationships above express intended integrity. EF explicitly configures some relationships and infers others. GameTag, Screenshot and Like have scalar GameId without a Game navigation in the current model; verify actual SQLite foreign keys rather than claiming every conceptual edge is enforced. Review deletion cleanup in endpoint code when changing schema.
 
 ### Data dictionary
 
@@ -138,21 +138,21 @@ Types below are C# model types mapped by EF to SQLite. Limits describe applicati
 | Entity / key | Stored fields | Rules and use |
 |---|---|---|
 | User / Id:int | GitHubId:long?, Username:string, DisplayName:string, AvatarUrl:string, Bio:string, CreatedAt:DateTime | Unique username/GitHubId; display name ≤50 and bio ≤500 via profile update |
-| Game / Id:int | Slug:string, Title:string, Tagline:string, Description:string, CoverPath:string?, DownloadCount:int, CreatedAt/UpdatedAt:DateTime, OwnerId:int | Unique slug; title 1–80, tagline ≤140, description ≤20000; owner references User |
+| Game / Id:int | Slug:string, Title:string, Tagline:string, Description:string, CoverPath:string?, DownloadCount:int, CreatedAt/UpdatedAt:DateTime, OwnerId:int | Unique slug; title 1-80, tagline ≤140, description ≤20000; owner references User |
 | GameTag / GameId+Name | GameId:int, Name:string | Composite key; lower-case normalised tags, at most 6, each ≤24 |
 | Screenshot / Id:int | GameId:int, Path:string, Order:int | Up to 8 per game; order controls gallery; server-generated file path |
 | GameVersion / Id:int | GameId:int, Version:string, Changelog:string, FilePath:string, SizeBytes:long, Downloads:int, CreatedAt:DateTime | Version default 1.0, trimmed/truncated to 32; duplicate version checked in endpoint; build ≤1 GiB |
 | Like / UserId+GameId | UserId:int, GameId:int, CreatedAt:DateTime | Composite key prevents duplicate likes |
-| Comment / Id:int | GameId:int, UserId:int, Body:string, CreatedAt:DateTime | Body 1–2000 after trimming; text rendering rather than trusted HTML |
+| Comment / Id:int | GameId:int, UserId:int, Body:string, CreatedAt:DateTime | Body 1-2000 after trimming; text rendering rather than trusted HTML |
 | ApiToken / Id:int | UserId:int, TokenHash:string, Name:string, CreatedAt:DateTime, LastUsedAt:DateTime? | Unique SHA-256 hash; plaintext returned at issue time only; revocable |
-| Rating / UserId+GameId (v3) | UserId:int, GameId:int, Stars:int, CreatedAt/UpdatedAt:DateTime | Composite key = one rating per user per game; CHECK Stars 1–5; FK cascade from Game and User; owner may not rate own game (endpoint rule) |
+| Rating / UserId+GameId (v3) | UserId:int, GameId:int, Stars:int, CreatedAt/UpdatedAt:DateTime | Composite key = one rating per user per game; CHECK Stars 1-5; FK cascade from Game and User; owner may not rate own game (endpoint rule) |
 | Report / Id:int (v3) | GameId:int, ReporterId:int, Reason:string, Details:string, CreatedAt:DateTime, ResolvedAt:DateTime? | Unique (GameId, ReporterId); Reason one of broken, malware, inappropriate, stolen, other; Details ≤1000 and required for "other"; ResolvedAt null = open |
 
 All dates use UTC conversion. Images are stored outside the database; only their relative paths are recorded. PNG/JPEG/GIF/WebP signatures are recognised, with an 8 MiB cap. These checks do not decode images or scan ZIP content. Runtime data and secrets must not be committed.
 
 ## Algorithm designs (B.P3)
 
-### Publish a game — FR03 / NFR01 / NFR02
+### Publish a game: FR03 / NFR01 / NFR02
 
 ```text
 REQUIRE authenticated identity
@@ -172,7 +172,7 @@ RETURN published game identifier
 
 Known robustness issue: validation rollback is explicit, but a later database exception can still leave files behind; database and filesystem are not one transaction. Unique slug generation is an availability check, so concurrent same-title submissions can race. Record these as future consistency refinements rather than claiming atomic publication.
 
-### Browse — FR01
+### Browse: FR01
 
 ```text
 NORMALISE page >= 1 and pageSize in 1..60
@@ -187,7 +187,7 @@ PROJECT card DTOs and return pagination metadata
 
 Potential edge cases: tied sort values need stable ordering for reliable pagination; very large page numbers need overflow-safe offsets. Verify under seeded tests before claiming completeness.
 
-### Download — FR05
+### Download: FR05
 
 ```text
 FIND game by slug, otherwise 404
@@ -200,7 +200,7 @@ RETURN ZIP download
 
 A request counted at response creation does not prove the entire download completed. The current implementation increments before checking file existence, so a missing stored file can also inflate counts. Counters indicate requests, not verified unique players; checking existence first is a future refinement.
 
-### Rate a game — FR11
+### Rate a game: FR11
 
 ```text
 REQUIRE signed-in user
@@ -214,7 +214,7 @@ RETURN average (2 dp, null when nobody has rated), count, my rating
 
 Average is computed from the Rating rows every time instead of being stored, so changing or clearing a rating can never leave a stale total. "Top rated" sorts by average (unrated last), then by number of ratings, so a game with one 5-star rating does not automatically beat one with twenty 4.8s on a tie.
 
-### Report a game — FR12
+### Report a game: FR12
 
 ```text
 REQUIRE signed-in user
@@ -231,7 +231,7 @@ ADMIN QUEUE: IF username not in Site:Admins → 403
     RESOLVE / REOPEN sets or clears ResolvedAt
 ```
 
-### Device login — FR09
+### Device login: FR09
 
 ![Figure B7. Editor device approval and publishing sequence.](figures/device-login.png)
 
@@ -241,11 +241,11 @@ Requests expire after ten minutes and are in-memory. Sequential completion remov
 
 Use semantic main/header/nav, labelled fields, visible focus and readable errors. Version 2 added a bypass link and Escape handling with focus return on the account menu. Version 3 fixed what the reviewers found:
 
-- **Contrast:** all text tokens are at least 4.5:1 in both themes (F05, F06).
-- **Touch targets:** at least 44 × 44 px on phones and other coarse pointers (F12).
-- **Focus ring:** a 3 px accent outline, visible on both themes.
-- **Star picker:** a real radio group, so it works with Tab and the arrow keys and is announced as "3 stars".
-- **Report form:** a labelled fieldset with an alert for errors.
+- Contrast: all text tokens are at least 4.5:1 in both themes (F05, F06).
+- Touch targets: at least 44 × 44 px on phones and other coarse pointers (F12).
+- Focus ring: a 3 px accent outline, visible on both themes.
+- Star picker: a real radio group, so it works with Tab and the arrow keys and is announced as "3 stars".
+- Report form: a labelled fieldset with an alert for errors.
 
 Still to test by hand: tab order through the whole publish flow, screen-reader names, 200% zoom and 320 CSS-pixel reflow. The site is not described as WCAG conformant without that audit. The [WCAG reference](https://www.w3.org/WAI/WCAG22/quickref/) informs these checks.
 
@@ -271,15 +271,15 @@ Package licences should be checked with a licence-audit tool before public distr
 
 Version 2 was reviewed in person by Төгөлдөр, a graphic designer, and Түвшинжаргал, a non-developer who stands in for a typical player. Choosing one visual specialist and one ordinary user was deliberate: one looks at how the site looks, the other at whether it makes sense. Their 14 comments are in the feedback decision register with a decision and reason for each.
 
-The changes were prioritised by **impact on the core journeys** (find → judge → download; sign in → publish) and by **cost**:
+The changes were prioritised by impact on the core journeys (find → judge → download; sign in → publish) and by cost:
 
-- **Contrast, size and spacing (F03, F05, F06, F12):** cheap, affect every page, and fixed measurable failures (2.5:1 text, 28 px targets). Done first.
-- **Clarity (F01, F02, F09, F10, F11):** the problems Түвшинжаргал described were about not knowing what to do next. They were fixed with words and layout, with no new features, so the publish form keeps every capability but shows less at once.
-- **New features:**
+- Contrast, size and spacing (F03, F05, F06, F12): cheap, affect every page, and fixed measurable failures (2.5:1 text, 28 px targets). Done first.
+- Clarity (F01, F02, F09, F10, F11): the problems Түвшинжаргал described were about not knowing what to do next. They were fixed with words and layout, with no new features, so the publish form keeps every capability but shows less at once.
+- New features:
   - Ratings (F07) were accepted because they help players choose, which is the site's main purpose.
   - Reports (F08) were accepted because they lower the proposal's highest risk (unsafe uploads).
   - Both needed full stack changes: tables, API, UI and tests.
-- **Rejected or deferred:** browser play (F14) and non-GitHub login (F13) each cost more than the rest of the refinement combined and add new risk. Their reasons and the conditions for revisiting them are recorded rather than dismissed.
+- Rejected or deferred: browser play (F14) and non-GitHub login (F13) each cost more than the rest of the refinement combined and add new risk. Their reasons and the conditions for revisiting them are recorded rather than dismissed.
 
 How the changes help the requirements: FR01/FR05 (discovery and the right download) gained ratings and clearer version choice; FR03 (publishing) is easier to start; NFR04 (usability) now has measured contrast and target sizes; the new FR11/FR12 cover the two accepted feature requests. Versions 1 and 2 are kept unchanged by the learner and are available on request.
 
