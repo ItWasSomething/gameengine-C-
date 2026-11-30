@@ -16,7 +16,7 @@ Version 3, 30 November 2026. This evaluates MyEngine Games against the requireme
 | FR10 Input feedback | HTTP08, HTTP13, HTTP16, HTTP18; every new endpoint returns a plain-language message ("You can't rate your own game.") | **Met** for the tested cases. |
 | FR11 Ratings (new) | HTTP15–17, screenshots | **Met.** |
 | FR12 Reports (new) | HTTP18–20, screenshots | **Met.** Needs a moderator to actually check the queue, which is a process, not code. |
-| FR13 Get the engine (v4) | ED01–ED03; review round 2 (F19) | **Met.** Ready-to-run editor download; games build without the SDK. Reviewers called the .exe "way better" than cloning and using a terminal. |
+| FR13 Get the engine (v4) | ED01–ED04; release v0.1.1 with the Movement Shooter; review round 2 (F19) | **Met.** Ready-to-run editor download; games build without the SDK. Reviewers called the .exe "way better" than cloning and using a terminal. |
 | NFR01–NFR03 Security, uploads, data | 40/40 checks incl. all negative cases; DB03 CHECK + cascade; HTTP20 checks the SQLite file directly | **Met** for the tested boundaries. Not a full security audit. |
 | NFR04 Usability/accessibility | UI01 before/after; computed contrast | **Improved and measured** (targets 28 → 44 px, faint text 2.5:1 → 5.3:1). Keyboard and screen-reader audit not done, so not "met". |
 | NFR05 Performance | None | **Not evaluated.** |

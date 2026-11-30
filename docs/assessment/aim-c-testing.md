@@ -64,7 +64,8 @@ Automated test command: `dotnet run --project Website/Tests/Website.Checks.cspro
 | LIVE02 | Public address: `/api/auth/providers`, then start GitHub sign-in | github true, dev false; redirect to github.com with the registered client ID and callback `<address>/signin-github` | Deployment / FR02 |
 | ED01 | Unzip the editor package outside the repo; open the sample project | Editor starts, sample scene renders, scripts compile (after fixing the sample's duplicate aliases) | Packaging / FR13 |
 | ED02 | Assemble a game from the bundled player the way Build Game does; run it | Game starts and keeps running with no errors (6 s check) | Packaging / FR13 |
-| ED03 | `releases/latest/download/MyEngine-Editor-win64.zip` and the tagged URL | Tagged URL 200 and 80,098,828 bytes, checksum matches the build; "latest" 404 while marked pre-release | Release / FR13 |
+| ED03 | `releases/latest/download/MyEngine-Editor-win64.zip` and the tagged URL | v0.1.0: tagged URL 200, checksum matches the build; "latest" 404 while marked pre-release, fixed by un-marking it. v0.1.1: latest = v0.1.1, asset 116,987,479 bytes = the local build | Release / FR13 |
+| ED04 | Fresh unzip of v0.1.1: run `Samples/Movement Shooter/Movement Shooter.exe`; run an editor-style scene game from the same player | Shooter opens its main menu titled "Movement Shooter"; scene game opens titled with its own name; no errors | Packaging / FR13 |
 | UI02 | Get MyEngine page at 390 px with three nav links | Page width = viewport (no horizontal scroll); "Get MyEngine" fully visible | Browser measurement / NFR04 |
 | UI01 | Same seeded content, v2 vs v3, phone 390 px | Smallest tap target ≥ 44 px; body 16 px; no overflow; 0 exceptions | Browser measurement / NFR04 |
 
