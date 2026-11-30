@@ -146,7 +146,7 @@ The effect is limited to 30 FPS and a maximum device pixel ratio of 1.5. The pau
 
 ## Evidence update: 18 November 2026
 
-At this date the assessor had approved the alternative project and no user testing had yet taken place (both since done; see the 30 November update). Version 1 documents and the previous Word files are retained under revisions/before-2026-11-18-update; the technical refinements above form version 2.
+At this date the assessor had approved the alternative project and no user testing had yet taken place (both since done; see the 30 November update). Version 1 documents were kept unchanged by the learner; the technical refinements above form version 2.
 
 Fresh automated verification outside the restricted Windows process environment completed with 33 passed and 0 failed. The first restricted run completed with 19 passed and 14 failed after authentication requests encountered environment-related failures; both logs are retained. The successful unrestricted run resolves that verification issue for this environment, but does not establish clean-machine portability. The TypeScript/Vite build passed; lint exited successfully with 15 warnings. No warning-free claim is made.
 
@@ -224,4 +224,4 @@ The home page and publish page told people to "build your game in the MyEngine e
 - Automated suite: **40 passed, 0 failed** (`evidence/automated-checks-2026-11-30.txt`).
 - Client build: passed. Lint: exit 0 with 15 warnings, the same count as v2; none were introduced by this iteration.
 - New evidence logs: `schema-upgrade-2026-11-30.txt`, `force-origin-2026-11-30.txt`, `before-metrics.json`, `after-metrics.json`.
-- v2 documents are preserved in `revisions/v2-2026-11-18`.
+- v2 documents are kept unchanged by the learner (available on request).

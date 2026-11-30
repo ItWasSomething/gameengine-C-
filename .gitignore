@@ -62,3 +62,12 @@ docs/assessment/MyEngine-Unit25-hand-in.zip
 # Unzipped copies of the hand-in, and personal Claude Code settings
 docs/assessment/MyEngine-Unit25-hand-in*/
 .claude/settings.json
+# Local only: Claude Code project notes, and earlier versions of the assessment pack
+CLAUDE.md
+docs/assessment/revisions/
+docs/assessment/MyEngine-Learning-Aims-A-B-C.docx
+docs/assessment/MyEngine-Learning-Aims-A.docx
+docs/assessment/MyEngine-Learning-Aims-B-C.docx
+docs/assessment/MyEngine-Learning-Aims-*-v2.*
+docs/assessment/submission/MyEngine-Unit25-assessment-v2.zip
+docs/assessment/revise-assessment.py

@@ -39,8 +39,7 @@ python check-pdf-layout.py                                                # page
 
 ## Versions
 
-- v1 (9 Nov): `revisions/before-2026-11-18-update`
-- v2 (18 Nov, the version the reviewers saw): `revisions/v2-2026-11-18`
+- v1 (9 Nov) and v2 (18 Nov, the version the reviewers saw): kept locally, not in the repository
 - v3 (30 Nov): this folder
 
 ## Before hand-in

@@ -1,6 +1,6 @@
 # Aim B — Software design specification (B.P3, B.M2)
 
-Version 3.0, 30 November 2026. Version 2 (18 November) was reviewed by two people, Төгөлдөр and Түвшинжаргал. This version records what changed because of that review and why; each change carries its feedback ID (F01–F14, see the feedback decision register). Version 2 is kept unchanged in `revisions/v2-2026-11-18`. Requirement IDs refer to [requirements.csv](requirements.csv).
+Version 3.0, 30 November 2026. Version 2 (18 November) was reviewed by two people, Төгөлдөр and Түвшинжаргал. This version records what changed because of that review and why; each change carries its feedback ID (F01–F14, see the feedback decision register). Version 2 is kept unchanged by the learner as the record of what the reviewers saw (available on request). Requirement IDs refer to [requirements.csv](requirements.csv).
 
 ## What changed from version 2 (B.M2)
 
@@ -281,7 +281,7 @@ The changes were prioritised by **impact on the core journeys** (find → judge 
   - Both needed full stack changes: tables, API, UI and tests.
 - **Rejected or deferred:** browser play (F14) and non-GitHub login (F13) each cost more than the rest of the refinement combined and add new risk. Their reasons and the conditions for revisiting them are recorded rather than dismissed.
 
-How the changes help the requirements: FR01/FR05 (discovery and the right download) gained ratings and clearer version choice; FR03 (publishing) is easier to start; NFR04 (usability) now has measured contrast and target sizes; the new FR11/FR12 cover the two accepted feature requests. Version 1 is in `revisions/before-2026-11-18-update`, version 2 in `revisions/v2-2026-11-18`.
+How the changes help the requirements: FR01/FR05 (discovery and the right download) gained ratings and clearer version choice; FR03 (publishing) is easier to start; NFR04 (usability) now has measured contrast and target sizes; the new FR11/FR12 cover the two accepted feature requests. Versions 1 and 2 are kept unchanged by the learner and are available on request.
 
 ## Refined home page and interaction decisions (B.M2)
 

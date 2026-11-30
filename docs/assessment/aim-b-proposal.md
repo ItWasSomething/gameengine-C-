@@ -1,6 +1,6 @@
 # Aim B — Project proposal (B.P3)
 
-Version 3.0, 30 November 2026. Version 2 (18 November) was approved by the client and taken to design review. Version 3 adds the two features and the changed priorities that came out of that review (F07, F08, F13, F14 in the feedback register). Earlier versions are kept in `revisions/`.
+Version 3.0, 30 November 2026. Version 2 (18 November) was approved by the client and taken to design review. Version 3 adds the two features and the changed priorities that came out of that review (F07, F08, F13, F14 in the feedback register). Earlier versions are kept by the learner and are available on request.
 
 The assessor approved MyEngine Games as the alternative to the Dern-Support scenario. The website already existed in a first form before this proposal. The proposal therefore treats that build as the baseline and plans its refinement; it is not presented as a plan written before any code.
 

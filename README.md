@@ -117,8 +117,9 @@ See `SampleProject/Assets/Scripts/` for examples.
 
 ## Status
 
-This is a learning project and a work in progress — see the devlog roadmap in
-[`CLAUDE.md`](CLAUDE.md) for what is done and what's next.
+This is a learning project and a work in progress, built as a YouTube devlog
+series: a 2D platformer, an FPS mode, and a Unity-style 3D editor with its
+game-sharing website.
 
 ## License
 
